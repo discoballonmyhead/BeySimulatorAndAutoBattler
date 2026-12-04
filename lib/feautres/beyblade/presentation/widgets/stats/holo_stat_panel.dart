@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
 import 'package:flutter/material.dart';
 
 import 'holo_stat_radar.dart';
@@ -75,13 +75,18 @@ class _HoloStatPanelState extends State<HoloStatPanel> {
     final names = StatStyle.pairNames(stats);
     final radarMax = widget.radarMaxSize ?? (widget.compact ? 220.0 : 340.0);
 
-    final header = (widget.mass != null ||
+    final header =
+        (widget.mass != null ||
             widget.legality != null ||
             widget.onOpenDetailed != null)
         ? Row(
             children: [
               if (widget.mass != null) ...[
-                Icon(Icons.scale_outlined, size: 16, color: cs.onSurfaceVariant),
+                Icon(
+                  Icons.scale_outlined,
+                  size: 16,
+                  color: cs.onSurfaceVariant,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   '${_mass(widget.mass!)} g',
@@ -128,49 +133,50 @@ class _HoloStatPanelState extends State<HoloStatPanel> {
     };
 
     Widget radar(double max) => HoloStatRadar(
-          stats: stats,
-          pair: _pair,
-          scale: widget.scale,
-          compact: widget.compact,
-          maxSize: max,
-          highlight: _highlight,
-          onAxisTap: _toggle,
-        );
+      stats: stats,
+      pair: _pair,
+      scale: widget.scale,
+      compact: widget.compact,
+      maxSize: max,
+      highlight: _highlight,
+      onAxisTap: _toggle,
+    );
 
     Widget rows() => HoloStatRows(
-          stats: shown,
-          scale: widget.scale,
-          dense: widget.compact,
-          highlight: _highlight,
-          onTap: _toggle,
-        );
+      stats: shown,
+      scale: widget.scale,
+      dense: widget.compact,
+      highlight: _highlight,
+      onTap: _toggle,
+    );
 
-    final body = LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth;
-      final wide = w >= 560 && widget.showRows;
-      if (wide) {
-        final rw = math.min(radarMax, w * 0.46);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+    final body = LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth;
+        final wide = w >= 560 && widget.showRows;
+        if (wide) {
+          final rw = math.min(radarMax, w * 0.46);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(width: rw, height: rw, child: radar(rw)),
+              const SizedBox(width: 20),
+              Expanded(child: rows()),
+            ],
+          );
+        }
+        final rw = math.min(radarMax, w);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(width: rw, height: rw, child: radar(rw)),
-            const SizedBox(width: 20),
-            Expanded(child: rows()),
+            Center(
+              child: SizedBox(width: rw, height: rw, child: radar(rw)),
+            ),
+            if (widget.showRows) ...[const SizedBox(height: 8), rows()],
           ],
         );
-      }
-      final rw = math.min(radarMax, w);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(child: SizedBox(width: rw, height: rw, child: radar(rw))),
-          if (widget.showRows) ...[
-            const SizedBox(height: 8),
-            rows(),
-          ],
-        ],
-      );
-    });
+      },
+    );
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

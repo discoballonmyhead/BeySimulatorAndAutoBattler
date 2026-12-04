@@ -1,8 +1,8 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/beyblade_builder_content.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/beyblade_builder_content.dart';
 import 'package:flutter/material.dart';
 
 import 'beyblade_display_page.dart';
@@ -69,8 +69,7 @@ class _BeyBuilderPageState extends State<BeyBuilderPage> {
     final cs = Theme.of(context).colorScheme;
     final rc = ResponsiveProvider.config(context);
     return ResponsiveScaffold(
-      alignment: Alignment
-          .topCenter, // <-- Aligns content to the top instead of centering vertically
+      alignment: Alignment.topCenter, // <-- Aligns content to the top instead of centering vertically
       maxWidth: rc.maxContentWidth,
       backgroundColor: cs.surface,
       appBar: AppBar(
@@ -86,7 +85,11 @@ class _BeyBuilderPageState extends State<BeyBuilderPage> {
       ),
       body: Padding(
         padding: EdgeInsets.fromLTRB(
-            rc.horizontalPadding, rc.sm, rc.horizontalPadding, rc.md),
+          rc.horizontalPadding,
+          rc.sm,
+          rc.horizontalPadding,
+          rc.md,
+        ),
         child: BeybladeBuilderContent(
           key: ValueKey(_contentGeneration),
           initialLoadout: _loadout,
@@ -95,9 +98,11 @@ class _BeyBuilderPageState extends State<BeyBuilderPage> {
               widget.onBuildConfirmed!(beyblade);
             } else {
               Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => BeybladeDisplayPage(beyblade: beyblade)));
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BeybladeDisplayPage(beyblade: beyblade),
+                ),
+              );
             }
           },
         ),

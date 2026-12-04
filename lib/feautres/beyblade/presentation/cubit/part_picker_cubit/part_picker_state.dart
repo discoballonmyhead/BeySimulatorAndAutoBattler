@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 class PartPickerState extends Equatable {
@@ -44,32 +44,32 @@ class PartPickerState extends Equatable {
     List<String>? manufacturers,
     String? error,
     bool clearError = false,
-  }) =>
-      PartPickerState(
-        loading: loading ?? this.loading,
-        all: all ?? this.all,
-        query: query ?? this.query,
-        results: results ?? this.results,
-        generation: clearGeneration ? null : (generation ?? this.generation),
-        manufacturer:
-            clearManufacturer ? null : (manufacturer ?? this.manufacturer),
-        generations: generations ?? this.generations,
-        manufacturers: manufacturers ?? this.manufacturers,
-        error: clearError ? null : (error ?? this.error),
-      );
+  }) => PartPickerState(
+    loading: loading ?? this.loading,
+    all: all ?? this.all,
+    query: query ?? this.query,
+    results: results ?? this.results,
+    generation: clearGeneration ? null : (generation ?? this.generation),
+    manufacturer: clearManufacturer
+        ? null
+        : (manufacturer ?? this.manufacturer),
+    generations: generations ?? this.generations,
+    manufacturers: manufacturers ?? this.manufacturers,
+    error: clearError ? null : (error ?? this.error),
+  );
 
   // `all` is compared by identity (it is replaced, never mutated), so a
   // keystroke doesn't deep-compare hundreds of parts.
   @override
   List<Object?> get props => [
-        loading,
-        identityHashCode(all),
-        query,
-        identityHashCode(results),
-        generation,
-        manufacturer,
-        generations,
-        manufacturers,
-        error,
-      ];
+    loading,
+    identityHashCode(all),
+    query,
+    identityHashCode(results),
+    generation,
+    manufacturer,
+    generations,
+    manufacturers,
+    error,
+  ];
 }

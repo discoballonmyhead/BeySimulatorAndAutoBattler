@@ -1,24 +1,24 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/app_info_chip.dart';
-import 'package:clasher_st/core/widgets/holo_detail_row.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/b_routes/beyblade_routes.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/catalog_extras.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
-import 'package:clasher_st/features/contributions/domain/entities.dart';
-import 'package:clasher_st/features/contributions/presentation/widgets/contribute_picture_button.dart';
-import 'package:clasher_st/features/user_collection/domain/entities/entities.dart';
-import 'package:clasher_st/features/user_collection/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/user_collection/presentation/cubit/inventory_cubit/inventory_cubit.dart';
-import 'package:clasher_st/features/user_collection/presentation/cubit/wishlist_cubit/wishlist_cubit.dart';
-import 'package:clasher_st/features/user_collection/presentation/pages/collection_analytics_page.dart';
-import 'package:clasher_st/features/user_collection/presentation/widgets/manage_inventory_dialog.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/app_info_chip.dart';
+import 'package:beyblade_simulator/core/widgets/holo_detail_row.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/b_routes/beyblade_routes.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/catalog_extras.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
+import 'package:beyblade_simulator/features/contributions/domain/entities.dart';
+import 'package:beyblade_simulator/features/contributions/presentation/widgets/contribute_picture_button.dart';
+import 'package:beyblade_simulator/features/user_collection/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/user_collection/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/cubit/inventory_cubit/inventory_cubit.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/cubit/wishlist_cubit/wishlist_cubit.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/pages/collection_analytics_page.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/widgets/manage_inventory_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -138,26 +138,28 @@ class _DetailPageState extends State<DetailPage> {
   (InventoryItemType, String, String?) get _subjectKey =>
       switch (widget.subject) {
         PartDetailSubject(:final part, :final partTypeKey) => (
-            InventoryItemType.part,
-            part.dataId,
-            partTypeKey
-          ),
+          InventoryItemType.part,
+          part.dataId,
+          partTypeKey,
+        ),
         ProductDetailSubject(:final product) => (
-            InventoryItemType.product,
-            product.productId,
-            null
-          ),
+          InventoryItemType.product,
+          product.productId,
+          null,
+        ),
         AccessoryDetailSubject(:final accessory) => (
-            InventoryItemType.accessory,
-            accessory.dataId,
-            null
-          ),
+          InventoryItemType.accessory,
+          accessory.dataId,
+          null,
+        ),
       };
 
   Future<void> _loadHistory() async {
     final (_, catalogId, partTypeKey) = _subjectKey;
-    final history = await GetIt.instance<GetCollectionHistoryUseCase>()
-        .forItem(catalogId, partTypeKey: partTypeKey);
+    final history = await GetIt.instance<GetCollectionHistoryUseCase>().forItem(
+      catalogId,
+      partTypeKey: partTypeKey,
+    );
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _history = history);
@@ -169,34 +171,46 @@ class _DetailPageState extends State<DetailPage> {
     switch (widget.subject) {
       case PartDetailSubject(:final part, :final partTypeKey):
         final variants = await repo.getVariantGroup(partTypeKey, part.dataId);
-        final links =
-            await repo.getProductContentsForItem(partTypeKey, part.dataId);
-        final declared =
-            await repo.getStockCombosForPart(partTypeKey, part.dataId);
+        final links = await repo.getProductContentsForItem(
+          partTypeKey,
+          part.dataId,
+        );
+        final declared = await repo.getStockCombosForPart(
+          partTypeKey,
+          part.dataId,
+        );
         final stockCombos = <ShippedIn>[];
         final productIds = <String>{};
         for (final link in links) {
           if (!productIds.add(link.productId)) continue;
           final product = await repo.getProductByProductId(link.productId);
           if (product == null) continue;
-          final combos =
-              declared.where((c) => c.productId == product.productId);
+          final combos = declared.where(
+            (c) => c.productId == product.productId,
+          );
           if (combos.isNotEmpty) {
             for (final c in combos) {
-              stockCombos.add(ShippedIn(
-                product: product,
-                combo: c,
-                siblingItems: await _comboParts(repo, c,
-                    skip: (partTypeKey, part.dataId)),
-              ));
+              stockCombos.add(
+                ShippedIn(
+                  product: product,
+                  combo: c,
+                  siblingItems: await _comboParts(
+                    repo,
+                    c,
+                    skip: (partTypeKey, part.dataId),
+                  ),
+                ),
+              );
             }
             continue;
           }
-          final allContents =
-              await repo.getContentsForProduct(product.productId);
+          final allContents = await repo.getContentsForProduct(
+            product.productId,
+          );
           final siblings = <ResolvedContentItem>[];
           for (final siblingLink in allContents) {
-            final isSelf = siblingLink.partType == partTypeKey &&
+            final isSelf =
+                siblingLink.partType == partTypeKey &&
                 siblingLink.partDataId == part.dataId;
             if (isSelf) continue;
             siblings.add(await _resolveContent(repo, siblingLink));
@@ -209,12 +223,17 @@ class _DetailPageState extends State<DetailPage> {
           if (productIds.contains(c.productId)) continue;
           final product = await repo.getProductByProductId(c.productId);
           if (product == null) continue;
-          stockCombos.add(ShippedIn(
-            product: product,
-            combo: c,
-            siblingItems:
-                await _comboParts(repo, c, skip: (partTypeKey, part.dataId)),
-          ));
+          stockCombos.add(
+            ShippedIn(
+              product: product,
+              combo: c,
+              siblingItems: await _comboParts(
+                repo,
+                c,
+                skip: (partTypeKey, part.dataId),
+              ),
+            ),
+          );
         }
         return _ResolvedDetail(
           variants: variants,
@@ -224,14 +243,18 @@ class _DetailPageState extends State<DetailPage> {
 
       case AccessoryDetailSubject(:final accessory):
         final links = await repo.getProductContentsForItem(
-            'accessories', accessory.dataId);
+          'accessories',
+          accessory.dataId,
+        );
         final products = <Product>[];
         for (final link in links) {
           final p = await repo.getProductByProductId(link.productId);
           if (p != null) products.add(p);
         }
         return _ResolvedDetail(
-            variants: const [], includedInProducts: products);
+          variants: const [],
+          includedInProducts: products,
+        );
 
       case ProductDetailSubject(:final product):
         final links = await repo.getContentsForProduct(product.productId);
@@ -243,7 +266,9 @@ class _DetailPageState extends State<DetailPage> {
           }
         }
         final combos = <ResolvedStockCombo>[
-          for (final c in await repo.getStockCombosForProduct(product.productId))
+          for (final c in await repo.getStockCombosForProduct(
+            product.productId,
+          ))
             ResolvedStockCombo(combo: c, parts: await _comboParts(repo, c)),
         ];
         return _ResolvedDetail(
@@ -256,8 +281,10 @@ class _DetailPageState extends State<DetailPage> {
 
   /// The parts of a declared stock combo, top to bottom (minus [skip], the part whose page this is).
   Future<List<ResolvedContentItem>> _comboParts(
-      BeybladeDataRepo repo, StockCombo combo,
-      {(String, String)? skip}) async {
+    BeybladeDataRepo repo,
+    StockCombo combo, {
+    (String, String)? skip,
+  }) async {
     final out = <ResolvedContentItem>[];
     for (final (type, id) in combo.partRefs) {
       if (skip != null && skip.$1 == type && skip.$2 == id) continue;
@@ -270,7 +297,9 @@ class _DetailPageState extends State<DetailPage> {
   }
 
   Future<ResolvedContentItem> _resolveContent(
-      BeybladeDataRepo repo, ProductContent link) async {
+    BeybladeDataRepo repo,
+    ProductContent link,
+  ) async {
     if (link.partType == 'accessories') {
       return ResolvedContentItem(
         accessory: await repo.getAccessoryByDataId(link.partDataId),
@@ -285,10 +314,10 @@ class _DetailPageState extends State<DetailPage> {
   }
 
   String get _title => switch (widget.subject) {
-        PartDetailSubject(:final part) => part.name,
-        ProductDetailSubject(:final product) => product.productName,
-        AccessoryDetailSubject(:final accessory) => accessory.name,
-      };
+    PartDetailSubject(:final part) => part.name,
+    ProductDetailSubject(:final product) => product.productName,
+    AccessoryDetailSubject(:final accessory) => accessory.name,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -334,7 +363,8 @@ class _DetailPageState extends State<DetailPage> {
                       constraints: BoxConstraints(maxWidth: rc.maxContentWidth),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          final wide = constraints.maxWidth >=
+                          final wide =
+                              constraints.maxWidth >=
                               AppBreakpoints.tabletMedium;
                           return SingleChildScrollView(
                             padding: EdgeInsets.fromLTRB(
@@ -475,26 +505,23 @@ List<Widget> _detailSections(
   return [
     switch (subject) {
       PartDetailSubject(:final part, :final partTypeKey) => _PartSections(
-          part: part,
-          partTypeKey: partTypeKey,
-          variants: resolved.variants,
-          stockCombos: resolved.stockCombos,
-          bladers: resolved.bladers,
-        ),
+        part: part,
+        partTypeKey: partTypeKey,
+        variants: resolved.variants,
+        stockCombos: resolved.stockCombos,
+        bladers: resolved.bladers,
+      ),
       AccessoryDetailSubject(:final accessory) => _AccessorySections(
-          accessory: accessory,
-          products: resolved.includedInProducts,
-        ),
+        accessory: accessory,
+        products: resolved.includedInProducts,
+      ),
       ProductDetailSubject(:final product) => _ProductSections(
-          product: product,
-          contents: resolved.productContents,
-          stockCombos: resolved.productStockCombos,
-        ),
+        product: product,
+        contents: resolved.productContents,
+        stockCombos: resolved.productStockCombos,
+      ),
     },
-    if (history.isNotEmpty) ...[
-      gap(),
-      _HistorySection(events: history),
-    ],
+    if (history.isNotEmpty) ...[gap(), _HistorySection(events: history)],
   ];
 }
 
@@ -514,46 +541,50 @@ class _Identity extends StatelessWidget {
 
     // compact: false asks for the full-resolution image, which is the whole
     // point of a detail view -- the old code always took the thumb.
-    final (imageUrl, scale, title, subtitle, legality, incomplete) =
-        switch (subject) {
+    final (
+      imageUrl,
+      scale,
+      title,
+      subtitle,
+      legality,
+      incomplete,
+    ) = switch (subject) {
       PartDetailSubject(:final part) => (
-          preferredThumbUrl(part, compact: false),
-          imageScaleFor(part),
-          part.name,
-          '${part.manufacturer} · ${part.hobbyGeneration}',
-          part.legality,
-          part.isIncomplete,
-        ),
+        preferredThumbUrl(part, compact: false),
+        imageScaleFor(part),
+        part.name,
+        '${part.manufacturer} · ${part.hobbyGeneration}',
+        part.legality,
+        part.isIncomplete,
+      ),
       ProductDetailSubject(:final product) => (
-          preferredProductThumbUrl(product, compact: false),
-          1.0,
-          product.productName,
-          '${product.manufacturer} · ${product.hobbyGeneration}',
-          null,
-          product.isIncomplete,
-        ),
+        preferredProductThumbUrl(product, compact: false),
+        1.0,
+        product.productName,
+        '${product.manufacturer} · ${product.hobbyGeneration}',
+        null,
+        product.isIncomplete,
+      ),
       AccessoryDetailSubject(:final accessory) => (
-          preferredAccessoryThumbUrl(accessory),
-          1.0,
-          accessory.name,
-          '${accessory.manufacturer} · ${accessory.hobbyGeneration}',
-          null,
-          accessory.isIncomplete,
-        ),
+        preferredAccessoryThumbUrl(accessory),
+        1.0,
+        accessory.name,
+        '${accessory.manufacturer} · ${accessory.hobbyGeneration}',
+        null,
+        accessory.isIncomplete,
+      ),
     };
 
     final nameBlock = Column(
-      crossAxisAlignment:
-          compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      crossAxisAlignment: compact
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         // Two lines then ellipsis, and tappable for the rest -- the old
         // headlineSmall with no limit could push the artwork off-screen.
         InkWell(
-          onTap: () => HoloDetailSheet.show(
-            context,
-            title: 'Name',
-            value: title,
-          ),
+          onTap: () =>
+              HoloDetailSheet.show(context, title: 'Name', value: title),
           borderRadius: BorderRadius.circular(8),
           child: Text(
             title,
@@ -592,7 +623,8 @@ class _Identity extends StatelessWidget {
                   InfoChip(
                     title: 'Incomplete record',
                     color: HoloTokens.of(context).warning,
-                    details: 'Some fields for this item are missing from the '
+                    details:
+                        'Some fields for this item are missing from the '
                         'catalog sheet, so stats or contents below may be '
                         'blank. This is a gap in the source data, not an '
                         'error in the app.',
@@ -609,11 +641,7 @@ class _Identity extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: PartImageThumb(
-              imageUrl: imageUrl,
-              size: 260,
-              scale: scale,
-            ),
+            child: PartImageThumb(imageUrl: imageUrl, size: 260, scale: scale),
           ),
           SizedBox(height: rc.md),
           nameBlock,
@@ -643,18 +671,21 @@ class _WishlistButton extends StatelessWidget {
 
     return BlocBuilder<WishlistCubit, WishlistState>(
       builder: (context, _) {
-        final wishlisted = context
-            .read<WishlistCubit>()
-            .isWishlisted(catalogId, partTypeKey: partTypeKey);
+        final wishlisted = context.read<WishlistCubit>().isWishlisted(
+          catalogId,
+          partTypeKey: partTypeKey,
+        );
         return IconButton(
           tooltip: wishlisted ? 'Remove from wishlist' : 'Add to wishlist',
-          icon: Icon(wishlisted ? Icons.favorite : Icons.favorite_border,
-              color: wishlisted ? cs.error : null),
+          icon: Icon(
+            wishlisted ? Icons.favorite : Icons.favorite_border,
+            color: wishlisted ? cs.error : null,
+          ),
           onPressed: () => context.read<WishlistCubit>().toggle(
-                itemType: itemType,
-                catalogId: catalogId,
-                partTypeKey: partTypeKey,
-              ),
+            itemType: itemType,
+            catalogId: catalogId,
+            partTypeKey: partTypeKey,
+          ),
         );
       },
     );
@@ -664,30 +695,30 @@ class _WishlistButton extends StatelessWidget {
 // ── LABEL HELPERS ────────────────────────────────────────────────────────────
 
 String _archetypeLabel(BeybladeArchetype a) => switch (a) {
-      BeybladeArchetype.attack => 'Attack',
-      BeybladeArchetype.defense => 'Defense',
-      BeybladeArchetype.stamina => 'Stamina',
-      BeybladeArchetype.balance => 'Balance',
-      BeybladeArchetype.unknown => 'Unknown',
-    };
+  BeybladeArchetype.attack => 'Attack',
+  BeybladeArchetype.defense => 'Defense',
+  BeybladeArchetype.stamina => 'Stamina',
+  BeybladeArchetype.balance => 'Balance',
+  BeybladeArchetype.unknown => 'Unknown',
+};
 
 String _spinLabel(SpinDirection s) => switch (s) {
-      SpinDirection.left => 'Left',
-      SpinDirection.right => 'Right',
-      SpinDirection.unknown => 'Unknown',
-    };
+  SpinDirection.left => 'Left',
+  SpinDirection.right => 'Right',
+  SpinDirection.unknown => 'Unknown',
+};
 
 /// Archetype and spin, where the subtype has them. Returned as nullable
 /// pairs so the fact grid can skip a fact rather than print "Unknown".
 (String?, String?) _archetypeAndSpin(BeybladePart part) => switch (part) {
-      Blade b => (_archetypeLabel(b.archetype), _spinLabel(b.spinDirection)),
-      Bit b => (_archetypeLabel(b.movementStyle), null),
-      OverBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
-      MetalBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
-      MainBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
-      AssistBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
-      _ => (null, null),
-    };
+  Blade b => (_archetypeLabel(b.archetype), _spinLabel(b.spinDirection)),
+  Bit b => (_archetypeLabel(b.movementStyle), null),
+  OverBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
+  MetalBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
+  MainBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
+  AssistBlade b => (_archetypeLabel(b.type), _spinLabel(b.spinDirection)),
+  _ => (null, null),
+};
 
 // ── PART SECTIONS ────────────────────────────────────────────────────────────
 
@@ -858,7 +889,10 @@ class _PartSections extends StatelessWidget {
               Model3dButton(url: part.model3dUrl, title: part.name),
             ContributePictureButton(
               target: ContributionTarget(
-                  type: partTypeKey, id: part.dataId, name: part.name),
+                type: partTypeKey,
+                id: part.dataId,
+                name: part.name,
+              ),
               hasPicture: part.imageUrl != null,
             ),
           ],
@@ -896,8 +930,12 @@ class _AboutCard extends StatelessWidget {
         HoloSectionLabel(title: title),
         SizedBox(height: rc.sm),
         HoloCard(
-          onTap: () => HoloDetailSheet.show(context,
-              title: title, value: text, icon: Icons.notes_outlined),
+          onTap: () => HoloDetailSheet.show(
+            context,
+            title: title,
+            value: text,
+            icon: Icons.notes_outlined,
+          ),
           child: Text(
             text,
             maxLines: 6,
@@ -935,9 +973,10 @@ class _SpecsCard extends StatelessWidget {
               for (var i = 0; i < rows.length; i++) ...[
                 if (i > 0)
                   Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: cs.outlineVariant.withValues(alpha: 0.4)),
+                    height: 1,
+                    thickness: 1,
+                    color: cs.outlineVariant.withValues(alpha: 0.4),
+                  ),
                 rows[i],
               ],
             ],
@@ -1000,8 +1039,10 @@ class _VariantsStrip extends StatelessWidget {
                       borderRadius: BorderRadius.circular(rc.borderRadius),
                       onTap: isCurrent
                           ? null
-                          : () => context.push(BeybladeRoutes.detail,
-                              extra: PartDetailSubject(v, partTypeKey)),
+                          : () => context.push(
+                              BeybladeRoutes.detail,
+                              extra: PartDetailSubject(v, partTypeKey),
+                            ),
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(rc.borderRadius),
@@ -1026,8 +1067,9 @@ class _VariantsStrip extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: tt.labelSmall?.copyWith(
                         color: isCurrent ? cs.primary : cs.onSurfaceVariant,
-                        fontWeight:
-                            isCurrent ? FontWeight.w700 : FontWeight.w400,
+                        fontWeight: isCurrent
+                            ? FontWeight.w700
+                            : FontWeight.w400,
                       ),
                     ),
                   ],
@@ -1074,9 +1116,7 @@ class _StockCombosSection extends StatelessWidget {
                     context,
                     title: 'All ${combos.length} stock combos',
                     icon: Icons.inventory_2_outlined,
-                    rows: [
-                      for (final c in combos) _StockComboCard(combo: c),
-                    ],
+                    rows: [for (final c in combos) _StockComboCard(combo: c)],
                   ),
                 ),
         ),
@@ -1104,8 +1144,10 @@ class _StockComboCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            onTap: () => context.push(BeybladeRoutes.detail,
-                extra: ProductDetailSubject(combo.product)),
+            onTap: () => context.push(
+              BeybladeRoutes.detail,
+              extra: ProductDetailSubject(combo.product),
+            ),
             child: Row(
               children: [
                 PartImageThumb(
@@ -1121,8 +1163,9 @@ class _StockComboCard extends StatelessWidget {
                         combo.product.productName,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: tt.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         combo.combo == null
@@ -1130,8 +1173,9 @@ class _StockComboCard extends StatelessWidget {
                             : '${combo.combo!.name} · ${combo.product.manufacturer}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -1144,8 +1188,10 @@ class _StockComboCard extends StatelessWidget {
             SizedBox(height: rc.sm),
             Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.4)),
             SizedBox(height: rc.sm),
-            Text(combo.combo == null ? 'Packed with' : 'Assembled with',
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+            Text(
+              combo.combo == null ? 'Packed with' : 'Assembled with',
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
             SizedBox(height: rc.xs),
             Wrap(
               spacing: rc.sm,
@@ -1158,15 +1204,19 @@ class _StockComboCard extends StatelessWidget {
           ],
           if (combo.combo?.description != null) ...[
             SizedBox(height: rc.sm),
-            Text(combo.combo!.description!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            Text(
+              combo.combo!.description!,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
           ],
           if (combo.combo != null) ...[
             SizedBox(height: rc.sm),
             StockComboActions(
-                combo: combo.combo!, builderRoute: BeybladeRoutes.builder),
+              combo: combo.combo!,
+              builderRoute: BeybladeRoutes.builder,
+            ),
           ],
         ],
       ),
@@ -1280,7 +1330,10 @@ class _AccessorySections extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: ContributePictureButton(
             target: ContributionTarget(
-                type: 'accessories', id: accessory.dataId, name: accessory.name),
+              type: 'accessories',
+              id: accessory.dataId,
+              name: accessory.name,
+            ),
             hasPicture: accessory.imageUrl != null,
           ),
         ),
@@ -1375,7 +1428,10 @@ class _ProductSections extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: ContributePictureButton(
             target: ContributionTarget(
-                type: 'products', id: product.productId, name: product.productName),
+              type: 'products',
+              id: product.productId,
+              name: product.productName,
+            ),
             hasPicture: product.boxImageUrl != null,
           ),
         ),
@@ -1399,8 +1455,10 @@ class _ProductSections extends StatelessWidget {
         SizedBox(height: rc.sm),
         if (contents.isEmpty)
           HoloCard(
-            child: Text('Contents not yet available.',
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            child: Text(
+              'Contents not yet available.',
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
           )
         else
           for (final item in contents)
@@ -1428,19 +1486,23 @@ class _ProductSections extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
+                        Text(
+                          item.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         Text(
                           item.part == null
                               ? 'Accessory · qty ${item.quantity}'
                               : '${displayLabelForPartType(item.partTypeKey ?? '')} · qty ${item.quantity}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: tt.bodySmall
-                              ?.copyWith(color: cs.onSurfaceVariant),
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -1469,14 +1531,18 @@ class _DeclaredComboCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(combo.combo.name,
-              style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            combo.combo.name,
+            style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
           if (combo.combo.description != null) ...[
             SizedBox(height: rc.xs),
-            Text(combo.combo.description!,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: tt.bodySmall),
+            Text(
+              combo.combo.description!,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodySmall,
+            ),
           ],
           SizedBox(height: rc.sm),
           Wrap(
@@ -1486,7 +1552,9 @@ class _DeclaredComboCard extends StatelessWidget {
           ),
           SizedBox(height: rc.sm),
           StockComboActions(
-              combo: combo.combo, builderRoute: BeybladeRoutes.builder),
+            combo: combo.combo,
+            builderRoute: BeybladeRoutes.builder,
+          ),
         ],
       ),
     );
@@ -1519,16 +1587,20 @@ class _ProductListSection extends StatelessWidget {
         SizedBox(height: rc.sm),
         if (products.isEmpty)
           HoloCard(
-            child: Text(emptyMessage ?? 'Nothing here yet.',
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            child: Text(
+              emptyMessage ?? 'Nothing here yet.',
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
           )
         else
           for (final product in products)
             HoloCard(
               margin: EdgeInsets.only(bottom: rc.sm),
               padding: EdgeInsets.all(rc.sm + 2),
-              onTap: () => context.push(BeybladeRoutes.detail,
-                  extra: ProductDetailSubject(product)),
+              onTap: () => context.push(
+                BeybladeRoutes.detail,
+                extra: ProductDetailSubject(product),
+              ),
               child: Row(
                 children: [
                   PartImageThumb(
@@ -1540,16 +1612,22 @@ class _ProductListSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(product.productName,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                        Text(product.manufacturer,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.bodySmall
-                                ?.copyWith(color: cs.onSurfaceVariant)),
+                        Text(
+                          product.productName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          product.manufacturer,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1620,7 +1698,8 @@ class _HistoryRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final d = event.occurredAt;
-    final date = '${d.day.toString().padLeft(2, '0')}/'
+    final date =
+        '${d.day.toString().padLeft(2, '0')}/'
         '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
     return Padding(
@@ -1636,14 +1715,18 @@ class _HistoryRow extends StatelessWidget {
           // Expanded, so a long event description wraps instead of
           // overflowing the row.
           Expanded(
-            child: Text(describeCollectionEvent(event),
-                style: tt.bodySmall,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              describeCollectionEvent(event),
+              style: tt.bodySmall,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           const SizedBox(width: 10),
-          Text(date,
-              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+          Text(
+            date,
+            style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
         ],
       ),
     );
@@ -1681,13 +1764,18 @@ class _ActionBar extends StatelessWidget {
 
     return BlocBuilder<InventoryCubit, InventoryState>(
       builder: (context, state) {
-        final owned = context
-            .read<InventoryCubit>()
-            .findByCatalogId(catalogId, partTypeKey: partTypeKey);
+        final owned = context.read<InventoryCubit>().findByCatalogId(
+          catalogId,
+          partTypeKey: partTypeKey,
+        );
 
         return Container(
           padding: EdgeInsets.fromLTRB(
-              rc.horizontalPadding, rc.sm, rc.horizontalPadding, rc.sm),
+            rc.horizontalPadding,
+            rc.sm,
+            rc.horizontalPadding,
+            rc.sm,
+          ),
           decoration: BoxDecoration(
             color: cs.surface,
             border: Border(top: BorderSide(color: cs.outlineVariant)),
@@ -1721,19 +1809,23 @@ class _ActionBar extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('In your collection',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: tt.labelSmall
-                                        ?.copyWith(color: cs.onSurfaceVariant)),
+                                Text(
+                                  'In your collection',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: tt.labelSmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
                                 const SizedBox(height: 2),
                                 Text(
                                   '${owned.entry.ownedQuantity} owned · '
                                   '${owned.entry.quantityInHand} in hand',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: tt.bodyMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                  style: tt.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ],
                             ),

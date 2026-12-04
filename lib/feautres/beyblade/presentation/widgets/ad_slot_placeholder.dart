@@ -13,10 +13,10 @@
 // Nothing here fetches or tracks anything.
 // =============================================================================
 // import 'package:url_launcher/url_launcher.dart'; // Make sure to import url_launcher
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_dialog_widget.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/developer_homage.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_dialog_widget.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/developer_homage.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -34,8 +34,7 @@ class AdSlotPlaceholder extends StatefulWidget {
     this.accentColor,
     this.imageOpacity = 1.0,
     this.imageAlignment = Alignment.center,
-    this.fit = BoxFit
-        .cover, // 👈 Added this parameter (defaults to cover for standard banners)
+    this.fit = BoxFit.cover, // 👈 Added this parameter (defaults to cover for standard banners)
     this.scrimStrength = 0.28,
     this.shimmer = true,
     this.onTap,
@@ -123,7 +122,9 @@ class _AdSlotPlaceholderState extends State<AdSlotPlaceholder>
     final url = Uri.parse('https://paypal.me/SADHAN732');
     try {
       await launchUrl(url, mode: LaunchMode.externalApplication);
-    } catch (_) {/* no browser available; nothing to do */}
+    } catch (_) {
+      /* no browser available; nothing to do */
+    }
   }
 
   /// If a custom onTap is provided, runs that. Otherwise shows the support
@@ -167,8 +168,9 @@ class _AdSlotPlaceholderState extends State<AdSlotPlaceholder>
             await _launchPayPal();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor:
-                const Color(0xFFCCFF00), // Vibrant Lime / Volt Green
+            backgroundColor: const Color(
+              0xFFCCFF00,
+            ), // Vibrant Lime / Volt Green
             foregroundColor: Colors.black87,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -215,7 +217,8 @@ class _AdSlotPlaceholderState extends State<AdSlotPlaceholder>
     final cs = Theme.of(context).colorScheme;
     final bg = widget.backgroundColor ?? cs.surfaceContainerHighest;
     final accent = widget.accentColor ?? cs.primary;
-    final shape = widget.shape ??
+    final shape =
+        widget.shape ??
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
 
     return Padding(
@@ -261,7 +264,8 @@ class _AdSlotPlaceholderState extends State<AdSlotPlaceholder>
                             end: Alignment.centerRight,
                             colors: [
                               bg.withValues(
-                                  alpha: widget.scrimStrength.clamp(0.0, 1.0)),
+                                alpha: widget.scrimStrength.clamp(0.0, 1.0),
+                              ),
                               bg.withValues(
                                 alpha:
                                     widget.scrimStrength.clamp(0.0, 1.0) * 0.35,
@@ -282,7 +286,8 @@ class _AdSlotPlaceholderState extends State<AdSlotPlaceholder>
                           builder: (context, _) {
                             // Travels left to right with a pause between runs.
                             final p = Curves.easeInOut.transform(
-                                (_sweep.value * 1.6).clamp(0.0, 1.0));
+                              (_sweep.value * 1.6).clamp(0.0, 1.0),
+                            );
                             return Transform.translate(
                               offset: Offset(-w + (p * (w * 2)), 0),
                               child: Transform.rotate(
@@ -373,8 +378,10 @@ class _AdSlotPlaceholderState extends State<AdSlotPlaceholder>
                               fontSize: 9,
                               letterSpacing: 1.6,
                               fontWeight: FontWeight.w900,
-                              color: ThemeData.estimateBrightnessForColor(
-                                          accent) ==
+                              color:
+                                  ThemeData.estimateBrightnessForColor(
+                                        accent,
+                                      ) ==
                                       Brightness.dark
                                   ? Colors.white
                                   : Colors.black,
@@ -425,10 +432,8 @@ final List<DeveloperHomageEntry> developerHomages = [
   DeveloperHomageEntry(
     id: 'hba',
     name: 'Ha Noi Bladers Association (HBA)',
-    description:
-        'The community who helped build this, who contributes ideas, feedback, testing, and support.',
-    image:
-        'assets/images/releasesnads/762804091_122166306092710315_7956732445747408803_n.webp',
+    description: 'The community who helped build this, who contributes ideas, feedback, testing, and support.',
+    image: 'assets/images/releasesnads/762804091_122166306092710315_7956732445747408803_n.webp',
     accentColor: Color(0xFF00E676), // Bright stadium lime green
     link: 'https://www.facebook.com/hanoibeyblade/',
   ),
@@ -436,8 +441,7 @@ final List<DeveloperHomageEntry> developerHomages = [
     id: 'community',
     name: 'The Viet Nam beyblade Community',
     role: 'Powered by',
-    description:
-        'A special appreciation for the Viet Nam beyblade community who help us grow',
+    description: 'A special appreciation for the Viet Nam beyblade community who help us grow',
     image: 'assets/images/releasesnads/ety.webp',
     accentColor: Color(0xFF4CAF50), // Insignia green ring accent
   ),

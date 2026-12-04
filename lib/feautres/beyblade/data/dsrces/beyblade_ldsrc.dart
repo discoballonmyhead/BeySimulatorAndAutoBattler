@@ -1,17 +1,17 @@
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/core/constants/app_constants.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/utils/sheet_row_parsing.dart';
-import 'package:clasher_st/features/beyblade/data/isolates/parsed_results.dart';
-import 'package:clasher_st/features/beyblade/data/models/models.dart';
+import 'package:beyblade_simulator/core/constants/app_constants.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/utils/sheet_row_parsing.dart';
+import 'package:beyblade_simulator/features/beyblade/data/isolates/parsed_results.dart';
+import 'package:beyblade_simulator/features/beyblade/data/models/models.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:hive_ce/hive.dart';
 
 abstract class BeybladeDataLocalDatasource {
-//loads the sheets and the manifest to verify the existence of it. LOADS THE DAT OF THE BEYBLADE DATA THAT I PACKAGE AND FUND THE APP AS JSON
+  //loads the sheets and the manifest to verify the existence of it. LOADS THE DAT OF THE BEYBLADE DATA THAT I PACKAGE AND FUND THE APP AS JSON
   Future<({Map<String, String> sheets, String manifestJson})>
-      loadPartsDataBundle();
+  loadPartsDataBundle();
 
   //DeckSlots
   /// Retrieves all saved decks from local storage.
@@ -119,36 +119,42 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
   static const _logName = '[BeyBlade LocalDS]';
   static const trackedBeyBladeData = AppConstants.trackedBeyBladeData;
 
-//LOAD BEYBLADE DATA LOCALLY FROM JSON not including images
+  //LOAD BEYBLADE DATA LOCALLY FROM JSON not including images
   @override
   Future<({Map<String, String> sheets, String manifestJson})>
-      loadPartsDataBundle() async {
+  loadPartsDataBundle() async {
     dev.log('Loading metadata bundle from $assetBasePath...', name: _logName);
     try {
-      final sheetResults =
-          await Future.wait(trackedBeyBladeData.map((sheet) async {
-        try {
-          final text =
-              await rootBundle.loadString('$assetBasePath/$sheet.json');
-          dev.log('Loaded $sheet.json successfully (${text.length} chars)',
-              name: _logName);
-          return MapEntry(sheet, text);
-        } catch (e, st) {
-          dev.log(
+      final sheetResults = await Future.wait(
+        trackedBeyBladeData.map((sheet) async {
+          try {
+            final text = await rootBundle.loadString(
+              '$assetBasePath/$sheet.json',
+            );
+            dev.log(
+              'Loaded $sheet.json successfully (${text.length} chars)',
+              name: _logName,
+            );
+            return MapEntry(sheet, text);
+          } catch (e, st) {
+            dev.log(
               'CRITICAL: Missing or unreadable asset file: $assetBasePath/$sheet.json',
               name: _logName,
               error: e,
-              stackTrace: st);
-          rethrow;
-        }
-      }));
+              stackTrace: st,
+            );
+            rethrow;
+          }
+        }),
+      );
 
       // Stock combos and bladers ship in the bundle when the catalog has them; an app bundled before they
       // existed simply has none.
       for (final sheet in kBeybladeExtraSheets) {
         try {
-          final text =
-              await rootBundle.loadString('$assetBasePath/$sheet.json');
+          final text = await rootBundle.loadString(
+            '$assetBasePath/$sheet.json',
+          );
           sheetResults.add(MapEntry(sheet, text));
         } catch (_) {
           dev.log('No bundled $sheet.json (optional)', name: _logName);
@@ -156,17 +162,23 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
       }
 
       dev.log('Loading manifest.json...', name: _logName);
-      final manifestJson =
-          await rootBundle.loadString('$assetBasePath/manifest.json');
+      final manifestJson = await rootBundle.loadString(
+        '$assetBasePath/manifest.json',
+      );
       dev.log('Bundle loaded fully.', name: _logName);
 
       return (
         sheets: Map.fromEntries(sheetResults),
-        manifestJson: manifestJson
+        manifestJson: manifestJson,
       );
     } catch (e, st) {
-      dev.log('Failed to load entire metadata bundle',
-          name: _logName, error: e, stackTrace: st, level: 1000);
+      dev.log(
+        'Failed to load entire metadata bundle',
+        name: _logName,
+        error: e,
+        stackTrace: st,
+        level: 1000,
+      );
       rethrow;
     }
   }
@@ -194,8 +206,10 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   Future<void> saveDeckShareCode(int index, String shareCode) async {
-    dev.log('$_logName Saving slot $index (${shareCode.length} chars)',
-        name: _logName);
+    dev.log(
+      '$_logName Saving slot $index (${shareCode.length} chars)',
+      name: _logName,
+    );
     await _deckSlotBox.put(index.toString(), shareCode);
   }
 
@@ -213,28 +227,40 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
   final Box _bits = sl<Box>(instanceName: AppConstants.bitsBoxName);
   final Box _lockChips = sl<Box>(instanceName: AppConstants.lockChipsBoxName);
   final Box _overBlades = sl<Box>(instanceName: AppConstants.overBladesBoxName);
-  final Box _metalBlades =
-      sl<Box>(instanceName: AppConstants.metalBladesBoxName);
+  final Box _metalBlades = sl<Box>(
+    instanceName: AppConstants.metalBladesBoxName,
+  );
   final Box _mainBlades = sl<Box>(instanceName: AppConstants.mainBladesBoxName);
-  final Box _assistBlades =
-      sl<Box>(instanceName: AppConstants.assistBladesBoxName);
+  final Box _assistBlades = sl<Box>(
+    instanceName: AppConstants.assistBladesBoxName,
+  );
   final Box _products = sl<Box>(instanceName: AppConstants.productsBoxName);
-  final Box _productContents =
-      sl<Box>(instanceName: AppConstants.productContentsBoxName);
-  final Box _accessories =
-      sl<Box>(instanceName: AppConstants.accessoriesBoxName);
+  final Box _productContents = sl<Box>(
+    instanceName: AppConstants.productContentsBoxName,
+  );
+  final Box _accessories = sl<Box>(
+    instanceName: AppConstants.accessoriesBoxName,
+  );
   final Box _syncMeta = sl<Box>(instanceName: AppConstants.syncMetaBoxName);
 
   //KEYS
   final String _syncMetaKey = AppConstants.syncMetaKey;
 
   T _parseRowUtil<T>(
-      dynamic raw, T Function(Map<String, dynamic>) parser, String modelName) {
+    dynamic raw,
+    T Function(Map<String, dynamic>) parser,
+    String modelName,
+  ) {
     try {
       return parser(_asStringKeyedMapUtil(raw));
     } catch (e, st) {
-      dev.log('Failed to parse $modelName',
-          name: _logName, error: e, stackTrace: st, level: 1000);
+      dev.log(
+        'Failed to parse $modelName',
+        name: _logName,
+        error: e,
+        stackTrace: st,
+        level: 1000,
+      );
       dev.log('CRASHING ROW DATA: $raw', name: _logName, level: 1000);
       rethrow;
     }
@@ -258,8 +284,9 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   List<RatchetModel> getAllRatchets() => _ratchets.values
-      .map((raw) =>
-          _parseRowUtil(raw, RatchetModel.fromSheetJson, 'RatchetModel'))
+      .map(
+        (raw) => _parseRowUtil(raw, RatchetModel.fromSheetJson, 'RatchetModel'),
+      )
       .toList(growable: false);
 
   @override
@@ -285,8 +312,10 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   List<LockChipModel> getAllLockChips() => _lockChips.values
-      .map((raw) =>
-          _parseRowUtil(raw, LockChipModel.fromSheetJson, 'LockChipModel'))
+      .map(
+        (raw) =>
+            _parseRowUtil(raw, LockChipModel.fromSheetJson, 'LockChipModel'),
+      )
       .toList(growable: false);
 
   @override
@@ -299,8 +328,10 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   List<OverBladeModel> getAllOverBlades() => _overBlades.values
-      .map((raw) =>
-          _parseRowUtil(raw, OverBladeModel.fromSheetJson, 'OverBladeModel'))
+      .map(
+        (raw) =>
+            _parseRowUtil(raw, OverBladeModel.fromSheetJson, 'OverBladeModel'),
+      )
       .toList(growable: false);
 
   @override
@@ -313,8 +344,13 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   List<MetalBladeModel> getAllMetalBlades() => _metalBlades.values
-      .map((raw) =>
-          _parseRowUtil(raw, MetalBladeModel.fromSheetJson, 'MetalBladeModel'))
+      .map(
+        (raw) => _parseRowUtil(
+          raw,
+          MetalBladeModel.fromSheetJson,
+          'MetalBladeModel',
+        ),
+      )
       .toList(growable: false);
 
   @override
@@ -327,8 +363,10 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   List<MainBladeModel> getAllMainBlades() => _mainBlades.values
-      .map((raw) =>
-          _parseRowUtil(raw, MainBladeModel.fromSheetJson, 'MainBladeModel'))
+      .map(
+        (raw) =>
+            _parseRowUtil(raw, MainBladeModel.fromSheetJson, 'MainBladeModel'),
+      )
       .toList(growable: false);
 
   @override
@@ -341,8 +379,13 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
 
   @override
   List<AssistBladeModel> getAllAssistBlades() => _assistBlades.values
-      .map((raw) => _parseRowUtil(
-          raw, AssistBladeModel.fromSheetJson, 'AssistBladeModel'))
+      .map(
+        (raw) => _parseRowUtil(
+          raw,
+          AssistBladeModel.fromSheetJson,
+          'AssistBladeModel',
+        ),
+      )
       .toList(growable: false);
 
   @override
@@ -351,13 +394,17 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
     return raw == null
         ? null
         : _parseRowUtil(
-            raw, AssistBladeModel.fromSheetJson, 'AssistBladeModel');
+            raw,
+            AssistBladeModel.fromSheetJson,
+            'AssistBladeModel',
+          );
   }
 
   @override
   List<ProductModel> getAllProducts() => _products.values
-      .map((raw) =>
-          _parseRowUtil(raw, ProductModel.fromSheetJson, 'ProductModel'))
+      .map(
+        (raw) => _parseRowUtil(raw, ProductModel.fromSheetJson, 'ProductModel'),
+      )
       .toList(growable: false);
 
   @override
@@ -378,8 +425,13 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
     if (raw == null) return const [];
     final list = raw as List;
     return list
-        .map((r) => _parseRowUtil(
-            r, ProductContentModel.fromSheetJson, 'ProductContentModel'))
+        .map(
+          (r) => _parseRowUtil(
+            r,
+            ProductContentModel.fromSheetJson,
+            'ProductContentModel',
+          ),
+        )
         .toList(growable: false);
   }
 
@@ -393,16 +445,25 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
     final all = <ProductContentModel>[];
     for (final raw in _productContents.values) {
       final list = raw as List;
-      all.addAll(list.map((r) => _parseRowUtil(
-          r, ProductContentModel.fromSheetJson, 'ProductContentModel')));
+      all.addAll(
+        list.map(
+          (r) => _parseRowUtil(
+            r,
+            ProductContentModel.fromSheetJson,
+            'ProductContentModel',
+          ),
+        ),
+      );
     }
     return all;
   }
 
   @override
   List<AccessoryModel> getAllAccessories() => _accessories.values
-      .map((raw) =>
-          _parseRowUtil(raw, AccessoryModel.fromSheetJson, 'AccessoryModel'))
+      .map(
+        (raw) =>
+            _parseRowUtil(raw, AccessoryModel.fromSheetJson, 'AccessoryModel'),
+      )
       .toList(growable: false);
 
   @override
@@ -428,8 +489,10 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
   }) async {
     final box = _boxForShortKey(sheetShortKey);
     if (box == null) {
-      dev.log('updateImagePaths: unknown sheet "$sheetShortKey"',
-          name: _logName);
+      dev.log(
+        'updateImagePaths: unknown sheet "$sheetShortKey"',
+        name: _logName,
+      );
       return;
     }
     final raw = box.get(dataId);
@@ -441,30 +504,36 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
   }
 
   Box? _boxForShortKey(String sheetShortKey) => switch (sheetShortKey) {
-        'blades' => _blades,
-        'ratchets' => _ratchets,
-        'bits' => _bits,
-        'lockChips' => _lockChips,
-        'overBlades' => _overBlades,
-        'metalBlades' => _metalBlades,
-        'mainBlades' => _mainBlades,
-        'assistBlades' => _assistBlades,
-        'products' => _products,
-        'accessories' => _accessories,
-        _ => null,
-      };
+    'blades' => _blades,
+    'ratchets' => _ratchets,
+    'bits' => _bits,
+    'lockChips' => _lockChips,
+    'overBlades' => _overBlades,
+    'metalBlades' => _metalBlades,
+    'mainBlades' => _mainBlades,
+    'assistBlades' => _assistBlades,
+    'products' => _products,
+    'accessories' => _accessories,
+    _ => null,
+  };
 
   // --- SETTERS ---
 
   Map<String, Map<String, dynamic>> _mapByDataId(
-      Iterable<Map<String, dynamic>> rows, String sheetName) {
+    Iterable<Map<String, dynamic>> rows,
+    String sheetName,
+  ) {
     final mapped = <String, Map<String, dynamic>>{};
     for (final r in rows) {
       try {
         mapped[requiredString(r, 'dataID')] = r;
       } catch (e, st) {
-        dev.log('Missing dataID during putAll for $sheetName! Row: $r',
-            name: _logName, error: e, stackTrace: st);
+        dev.log(
+          'Missing dataID during putAll for $sheetName! Row: $r',
+          name: _logName,
+          error: e,
+          stackTrace: st,
+        );
         rethrow;
       }
     }
@@ -526,14 +595,20 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
   }
 
   Map<String, Map<String, dynamic>> _mapByProductId(
-      Iterable<Map<String, dynamic>> rows, String sheetName) {
+    Iterable<Map<String, dynamic>> rows,
+    String sheetName,
+  ) {
     final mapped = <String, Map<String, dynamic>>{};
     for (final r in rows) {
       try {
         mapped[requiredString(r, 'productID')] = r;
       } catch (e, st) {
-        dev.log('Missing productID during putAll for $sheetName! Row: $r',
-            name: _logName, error: e, stackTrace: st);
+        dev.log(
+          'Missing productID during putAll for $sheetName! Row: $r',
+          name: _logName,
+          error: e,
+          stackTrace: st,
+        );
         rethrow;
       }
     }
@@ -551,14 +626,19 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
       try {
         grouped.putIfAbsent(requiredString(r, 'productID'), () => []).add(r);
       } catch (e, st) {
-        dev.log('Missing productID during putAll for productContents! Row: $r',
-            name: _logName, error: e, stackTrace: st);
+        dev.log(
+          'Missing productID during putAll for productContents! Row: $r',
+          name: _logName,
+          error: e,
+          stackTrace: st,
+        );
         rethrow;
       }
     }
     dev.log(
-        'Writing ${grouped.length} product(s) worth of contents to ProductContents box',
-        name: _logName);
+      'Writing ${grouped.length} product(s) worth of contents to ProductContents box',
+      name: _logName,
+    );
     await _productContents.putAll(grouped);
   }
 
@@ -572,8 +652,10 @@ class BeybladeDataLocalDatasourceImpl implements BeybladeDataLocalDatasource {
   SyncMetadataModel getSyncMeta() {
     final raw = _syncMeta.get(_syncMetaKey);
     if (raw == null) {
-      dev.log('getSyncMeta: No existing metadata found, returning initial',
-          name: _logName);
+      dev.log(
+        'getSyncMeta: No existing metadata found, returning initial',
+        name: _logName,
+      );
       return SyncMetadataModel.initial();
     }
     return _parseRowUtil(raw, SyncMetadataModel.fromJson, 'SyncMetadataModel');
@@ -634,8 +716,12 @@ Map<String, dynamic> _asStringKeyedMapUtil(dynamic raw) {
   try {
     return Map<String, dynamic>.from(raw as Map);
   } catch (e, st) {
-    dev.log('Type cast failed: Expected Map but got ${raw.runtimeType}',
-        name: 'Beyblade.Local', error: e, stackTrace: st);
+    dev.log(
+      'Type cast failed: Expected Map but got ${raw.runtimeType}',
+      name: 'Beyblade.Local',
+      error: e,
+      stackTrace: st,
+    );
     rethrow;
   }
 }

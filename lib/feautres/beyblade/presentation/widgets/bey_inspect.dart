@@ -1,13 +1,13 @@
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/features/beyblade/b_routes/beyblade_routes.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/detail_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/minified_beyblade_tile.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_detail_sheet.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/resolved_bey_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/features/beyblade/b_routes/beyblade_routes.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/detail_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/minified_beyblade_tile.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_detail_sheet.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/resolved_bey_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,12 +27,16 @@ import 'package:go_router/go_router.dart';
 
 /// Opens the part's own page (stats, the products it came in ...).
 void openPartPage(BuildContext context, BeybladePart part) {
-  context.push(BeybladeRoutes.detail,
-      extra: PartDetailSubject(part, partTypeKeyFor(part)));
+  context.push(
+    BeybladeRoutes.detail,
+    extra: PartDetailSubject(part, partTypeKeyFor(part)),
+  );
 }
 
-Future<T?> _sheet<T>(BuildContext context,
-    {required Widget Function(BuildContext, ScrollController) builder}) {
+Future<T?> _sheet<T>(
+  BuildContext context, {
+  required Widget Function(BuildContext, ScrollController) builder,
+}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -63,8 +67,10 @@ Future<void> showPartSheet(BuildContext context, BeybladePart part) {
           part: part,
           onOpenDetails: () {
             Navigator.of(sheetContext).pop();
-            router.push(BeybladeRoutes.detail,
-                extra: PartDetailSubject(part, partTypeKeyFor(part)));
+            router.push(
+              BeybladeRoutes.detail,
+              extra: PartDetailSubject(part, partTypeKeyFor(part)),
+            );
           },
         ),
       ],
@@ -94,8 +100,9 @@ Future<void> showComboSheet(
                 loadout: loadout!,
                 builder: (_, bey) => _ComboBody(beyblade: bey, showTile: true),
                 loading: (_) => const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: BeybladeSpinner())),
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: BeybladeSpinner()),
+                ),
                 failed: (_) => const _Unavailable(),
               ),
       ],
@@ -134,19 +141,26 @@ Future<void> showDeckSheet(
                   childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                   leading: CircleAvatar(
                     radius: 14,
-                    child: Text('${i + 1}',
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      '${i + 1}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                  title: Text(bey.nomenclatureName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  title: Text(
+                    bey.nomenclatureName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                   children: [_ComboBody(beyblade: bey, showTile: false)],
                 ),
                 loading: (_) => const Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Center(child: BeybladeSpinner())),
+                  padding: EdgeInsets.all(20),
+                  child: Center(child: BeybladeSpinner()),
+                ),
                 failed: (_) => const _Unavailable(),
               ),
             ),
@@ -162,12 +176,14 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleLarge,
+    ),
+  );
 }
 
 class _Unavailable extends StatelessWidget {
@@ -175,12 +191,13 @@ class _Unavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text('This build is unavailable on this device.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      );
+    padding: const EdgeInsets.all(24),
+    child: Text(
+      'This build is unavailable on this device.',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
 }
 
 /// The bey's tile (optional) and one tappable row per part.
@@ -200,13 +217,13 @@ class _ComboBody extends StatelessWidget {
           // No onTap: we're already showing this combo.
           MinifiedBeybladeTile(beyblade: beyblade),
           const SizedBox(height: 12),
-          Text(beyblade.nomenclatureName,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            beyblade.nomenclatureName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 10),
           HoloStatPanel(
             stats: beyblade.combinedStats,
@@ -244,32 +261,38 @@ class PartRow extends StatelessWidget {
       onTap: onTap ?? () => showPartSheet(context, part),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-        child: Row(children: [
-          PartImageThumb(
-            imageUrl: preferredThumbUrl(part),
-            size: 44,
-            scale: imageScaleFor(part),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(part.name,
+        child: Row(
+          children: [
+            PartImageThumb(
+              imageUrl: preferredThumbUrl(part),
+              size: 44,
+              scale: imageScaleFor(part),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    part.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(displayLabelForPartType(partTypeKeyFor(part)),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    displayLabelForPartType(partTypeKeyFor(part)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-              ],
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
-        ]),
+            Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+          ],
+        ),
       ),
     );
   }

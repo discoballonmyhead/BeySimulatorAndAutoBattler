@@ -1,6 +1,6 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/deck_slot_cubit/beyblade_deck_slots_state.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/deck_slot_cubit/beyblade_deck_slots_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Owns the fixed local deck slots: loads them, resolves each stored
@@ -14,7 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// DeckSlotsRepository.
 class DeckSlotsCubit extends Cubit<DeckSlotsState> {
   DeckSlotsCubit(this._manageDeckSlots, this._resolveBeyblade)
-      : super(const DeckSlotsState());
+    : super(const DeckSlotsState());
 
   final ManageDeckSlotsUseCase _manageDeckSlots;
   final ResolveBeybladeUseCase _resolveBeyblade;
@@ -22,10 +22,14 @@ class DeckSlotsCubit extends Cubit<DeckSlotsState> {
   Future<void> load() async {
     emit(const DeckSlotsState(loading: true));
     final slots = await _manageDeckSlots.getAllDeckSlots();
-    final resolved = await Future.wait(slots.map((s) async {
-      final bey = s.loadout == null ? null : await _resolveBeyblade(s.loadout!);
-      return ResolvedDeckSlot(index: s.index, beyblade: bey);
-    }));
+    final resolved = await Future.wait(
+      slots.map((s) async {
+        final bey = s.loadout == null
+            ? null
+            : await _resolveBeyblade(s.loadout!);
+        return ResolvedDeckSlot(index: s.index, beyblade: bey);
+      }),
+    );
     emit(DeckSlotsState(loading: false, slots: resolved));
   }
 

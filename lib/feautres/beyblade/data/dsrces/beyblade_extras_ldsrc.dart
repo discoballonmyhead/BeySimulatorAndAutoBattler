@@ -1,6 +1,6 @@
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/features/beyblade/data/models/models.dart';
+import 'package:beyblade_simulator/features/beyblade/data/models/models.dart';
 import 'package:hive_ce/hive.dart';
 
 /// Stock combos and bladers on the phone. Kept apart from the part boxes on purpose: this feature opens its
@@ -40,18 +40,25 @@ class HiveBeybladeExtrasLocalDataSource
     required Iterable<Map<String, dynamic>> bladers,
   }) async {
     final box = await _box();
-    final combos =
-        _valid(stockCombos, StockComboModel.fromSheetJson, 'stock combo');
+    final combos = _valid(
+      stockCombos,
+      StockComboModel.fromSheetJson,
+      'stock combo',
+    );
     final people = _valid(bladers, BladerModel.fromSheetJson, 'blader');
     await box.putAll({_stockCombosKey: combos, _bladersKey: people});
     dev.log(
-        'Stored ${combos.length} stock combo(s), ${people.length} blader(s)',
-        name: _logName);
+      'Stored ${combos.length} stock combo(s), ${people.length} blader(s)',
+      name: _logName,
+    );
   }
 
   /// Rows the model can read, as plain maps (what Hive stores).
-  List<Map<String, dynamic>> _valid(Iterable<Map<String, dynamic>> rows,
-      Object Function(Map<String, dynamic>) parse, String what) {
+  List<Map<String, dynamic>> _valid(
+    Iterable<Map<String, dynamic>> rows,
+    Object Function(Map<String, dynamic>) parse,
+    String what,
+  ) {
     final out = <Map<String, dynamic>>[];
     for (final r in rows) {
       try {
@@ -65,7 +72,9 @@ class HiveBeybladeExtrasLocalDataSource
   }
 
   Future<List<T>> _read<T>(
-      String key, T Function(Map<String, dynamic>) parse) async {
+    String key,
+    T Function(Map<String, dynamic>) parse,
+  ) async {
     final raw = (await _box()).get(key);
     if (raw is! List) return const [];
     final out = <T>[];

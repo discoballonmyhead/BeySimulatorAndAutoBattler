@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 
 /// A combo's stats: every stat-bearing part's six stats added up key by key
 /// (blank = 0), and every part's mass. Doesn't special-case which parts are
@@ -18,6 +18,10 @@ class BeybladeStatsCalculator {
 
   /// What each part adds to [key], in build order -- for a combo's breakdown.
   List<(BeybladePart, StatValue)> contributions(
-          List<BeybladePart> parts, StatKey key) =>
-      [for (final p in parts) if (p.stats[key].isProvided) (p, p.stats[key])];
+    List<BeybladePart> parts,
+    StatKey key,
+  ) => [
+    for (final p in parts)
+      if (p.stats[key].isProvided) (p, p.stats[key]),
+  ];
 }

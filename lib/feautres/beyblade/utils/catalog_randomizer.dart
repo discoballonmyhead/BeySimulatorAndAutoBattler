@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
 import 'package:equatable/equatable.dart';
 
 // =============================================================================
@@ -53,17 +53,20 @@ class RandomBuildFilter extends Equatable {
     Set<String>? manufacturers,
     bool? excludeIllegal,
     bool? allowSeparated,
-  }) =>
-      RandomBuildFilter(
-        generations: generations ?? this.generations,
-        manufacturers: manufacturers ?? this.manufacturers,
-        excludeIllegal: excludeIllegal ?? this.excludeIllegal,
-        allowSeparated: allowSeparated ?? this.allowSeparated,
-      );
+  }) => RandomBuildFilter(
+    generations: generations ?? this.generations,
+    manufacturers: manufacturers ?? this.manufacturers,
+    excludeIllegal: excludeIllegal ?? this.excludeIllegal,
+    allowSeparated: allowSeparated ?? this.allowSeparated,
+  );
 
   @override
-  List<Object?> get props =>
-      [generations, manufacturers, excludeIllegal, allowSeparated];
+  List<Object?> get props => [
+    generations,
+    manufacturers,
+    excludeIllegal,
+    allowSeparated,
+  ];
 }
 
 /// What the loaded catalog contains, for building filter chips.
@@ -148,16 +151,16 @@ class RandomizerSession {
       '${_typeKey(p)}:${p.parentPartId ?? p.dataId}';
 
   static String _typeKey(BeybladePart p) => switch (p) {
-        Blade() => 'blade',
-        Ratchet() => 'ratchet',
-        Bit() => 'bit',
-        LockChip() => 'lockChip',
-        OverBlade() => 'overBlade',
-        MetalBlade() => 'metalBlade',
-        MainBlade() => 'mainBlade',
-        AssistBlade() => 'assistBlade',
-        _ => 'part',
-      };
+    Blade() => 'blade',
+    Ratchet() => 'ratchet',
+    Bit() => 'bit',
+    LockChip() => 'lockChip',
+    OverBlade() => 'overBlade',
+    MetalBlade() => 'metalBlade',
+    MainBlade() => 'mainBlade',
+    AssistBlade() => 'assistBlade',
+    _ => 'part',
+  };
 
   /// The part families a saved loadout uses, so a single re-rolled slot can
   /// avoid what the deck's other slots already contain. Ids missing from
@@ -200,20 +203,22 @@ class RandomizerSession {
   }
 
   List<List<BeybladePart>> get _allLists => [
-        blades,
-        ratchets,
-        bits,
-        lockChips,
-        overBlades,
-        metalBlades,
-        mainBlades,
-        assistBlades,
-      ];
+    blades,
+    ratchets,
+    bits,
+    lockChips,
+    overBlades,
+    metalBlades,
+    mainBlades,
+    assistBlades,
+  ];
 
   /// One random build, or null when the filter leaves nothing buildable.
   /// [usedFamilies] (deck uniqueness) is read, and updated on success.
-  BeybladeLoadout? build(RandomBuildFilter filter,
-      {Set<String>? usedFamilies}) {
+  BeybladeLoadout? build(
+    RandomBuildFilter filter, {
+    Set<String>? usedFamilies,
+  }) {
     final gens = _buildableGenerations(filter);
     if (gens.isEmpty) return null;
     for (var attempt = 0; attempt < _maxAttempts; attempt++) {
@@ -287,18 +292,27 @@ class RandomizerSession {
     if (!hasUnibody && !_separatedPossible(gen, f)) return false;
     // A build needs a ratchet unless something integrates one.
     final hasRatchets = any(ratchets);
-    final integrated = bits.any((b) =>
-            b.hobbyGeneration == gen &&
-            f.accepts(b) &&
-            b.hasIntegratedRatchet) ||
-        blades.any((b) =>
-            b.hobbyGeneration == gen && f.accepts(b) && b.hasIntegratedRatchet);
+    final integrated =
+        bits.any(
+          (b) =>
+              b.hobbyGeneration == gen &&
+              f.accepts(b) &&
+              b.hasIntegratedRatchet,
+        ) ||
+        blades.any(
+          (b) =>
+              b.hobbyGeneration == gen &&
+              f.accepts(b) &&
+              b.hasIntegratedRatchet,
+        );
     return hasRatchets || integrated;
   }
 
   bool _has<T extends BeybladePart>(
-          List<T> l, String gen, RandomBuildFilter f) =>
-      l.any((p) => p.hobbyGeneration == gen && f.accepts(p));
+    List<T> l,
+    String gen,
+    RandomBuildFilter f,
+  ) => l.any((p) => p.hobbyGeneration == gen && f.accepts(p));
 
   bool _mainPossible(String gen, RandomBuildFilter f) =>
       _has(mainBlades, gen, f);
@@ -316,8 +330,10 @@ class RandomizerSession {
     final families = <String>{};
     bool fresh(BeybladePart p) =>
         !used.contains(familyOf(p)) && !families.contains(familyOf(p));
-    T? pick<T extends BeybladePart>(List<T> pool,
-        [bool Function(T part)? allowed]) {
+    T? pick<T extends BeybladePart>(
+      List<T> pool, [
+      bool Function(T part)? allowed,
+    ]) {
       final ok = [
         for (final p in pool)
           if (p.hobbyGeneration == gen &&
@@ -333,13 +349,14 @@ class RandomizerSession {
     }
 
     // Choose the top shape, weighted by how many tops of each shape exist.
-    final uniCount =
-        blades.where((b) => b.hobbyGeneration == gen && f.accepts(b)).length;
+    final uniCount = blades
+        .where((b) => b.hobbyGeneration == gen && f.accepts(b))
+        .length;
     // Only counts separated tops when a complete one can actually be made.
     final sepCount = _separatedPossible(gen, f)
         ? lockChips
-            .where((b) => b.hobbyGeneration == gen && f.accepts(b))
-            .length
+              .where((b) => b.hobbyGeneration == gen && f.accepts(b))
+              .length
         : 0;
     if (uniCount + sepCount == 0) return null;
     final separated = _random.nextInt(uniCount + sepCount) >= uniCount;
@@ -355,8 +372,10 @@ class RandomizerSession {
 
     if (!separated) {
       // Never two built-in ratchets on one bey (blade + bit).
-      final blade =
-          pick(blades, (Blade b) => !integratedRatchetConflict(b, bit));
+      final blade = pick(
+        blades,
+        (Blade b) => !integratedRatchetConflict(b, bit),
+      );
       if (blade == null) return null;
       bladeId = blade.dataId;
       integrated = integrated || blade.hasIntegratedRatchet;

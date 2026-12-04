@@ -1,6 +1,6 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/material.dart';
 
 import 'part_image_thumb.dart';
@@ -24,12 +24,12 @@ List<BeybladePart> keyPartsOf(Beyblade b) {
   final top = switch (b.assembly) {
     UnibodyAssembly(:final blade) => <BeybladePart>[blade],
     SeparatedAssembly(:final lockChip, :final core) => <BeybladePart>[
-        lockChip,
-        switch (core) {
-          MainCore(:final mainBlade) => mainBlade,
-          OverMetalCore(:final metalBlade) => metalBlade,
-        },
-      ],
+      lockChip,
+      switch (core) {
+        MainCore(:final mainBlade) => mainBlade,
+        OverMetalCore(:final metalBlade) => metalBlade,
+      },
+    ],
   };
   return [...top, if (b.ratchet != null) b.ratchet!, b.bit];
 }
@@ -141,8 +141,11 @@ class BeyIdentity extends StatelessWidget {
       if (b.archetype != BeybladeArchetype.unknown) _title(b.archetype.name),
       '${b.totalMass.toStringAsFixed(1)} g',
     ];
-    final metaStyle =
-        TextStyle(fontSize: rc.bodySM, color: cs.onSurfaceVariant, height: 1.3);
+    final metaStyle = TextStyle(
+      fontSize: rc.bodySM,
+      color: cs.onSurfaceVariant,
+      height: 1.3,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,12 +155,14 @@ class BeyIdentity extends StatelessWidget {
           b.nomenclatureName,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: nameStyle ??
+          style:
+              nameStyle ??
               TextStyle(
-                  fontSize: rc.body,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                  color: cs.onSurface),
+                fontSize: rc.body,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                color: cs.onSurface,
+              ),
         ),
         const SizedBox(height: 3),
         Wrap(
@@ -182,20 +187,29 @@ class BeyIdentity extends StatelessWidget {
             if (b.legality == WboLegality.legal)
               Tooltip(
                 message: 'Tournament legal',
-                child: Icon(Icons.verified_outlined,
-                    size: 15, color: HoloTokens.of(context).success),
+                child: Icon(
+                  Icons.verified_outlined,
+                  size: 15,
+                  color: HoloTokens.of(context).success,
+                ),
               )
             else if (b.legality == WboLegality.illegal)
               Tooltip(
                 message: 'Contains a part that is not tournament legal',
-                child: Icon(Icons.gpp_bad_outlined,
-                    size: 15, color: HoloTokens.of(context).danger),
+                child: Icon(
+                  Icons.gpp_bad_outlined,
+                  size: 15,
+                  color: HoloTokens.of(context).danger,
+                ),
               ),
             if (incomplete)
               Tooltip(
                 message: 'Some of this build\'s part data is not verified yet',
-                child: Icon(Icons.report_outlined,
-                    size: 15, color: HoloTokens.of(context).warning),
+                child: Icon(
+                  Icons.report_outlined,
+                  size: 15,
+                  color: HoloTokens.of(context).warning,
+                ),
               ),
           ],
         ),
@@ -292,29 +306,35 @@ class BeySlotCard extends StatelessWidget {
                 itemBuilder: (_) => [
                   if (onTap != null)
                     const PopupMenuItem(
-                        value: _SlotAction.change,
-                        child: ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(Icons.edit_outlined),
-                            title: Text('Change bey'))),
+                      value: _SlotAction.change,
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Change bey'),
+                      ),
+                    ),
                   // Only include the random option in the popup menu if enabled
                   if (onRandom != null && showRandomButton)
                     const PopupMenuItem(
-                        value: _SlotAction.random,
-                        child: ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(Icons.casino_outlined),
-                            title: Text('Random bey'))),
+                      value: _SlotAction.random,
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.casino_outlined),
+                        title: Text('Random bey'),
+                      ),
+                    ),
                   if (onClear != null)
                     const PopupMenuItem(
-                        value: _SlotAction.clear,
-                        child: ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(Icons.close_rounded),
-                            title: Text('Clear slot'))),
+                      value: _SlotAction.clear,
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.close_rounded),
+                        title: Text('Clear slot'),
+                      ),
+                    ),
                 ],
               ),
           ],
@@ -374,16 +394,23 @@ class _EmptyBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: rc.body,
-                      fontWeight: FontWeight.w700,
-                      color: cs.onSurface)),
-              Text('Tap to build',
-                  style: TextStyle(
-                      fontSize: rc.bodySM, color: cs.onSurfaceVariant)),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: rc.body,
+                  fontWeight: FontWeight.w700,
+                  color: cs.onSurface,
+                ),
+              ),
+              Text(
+                'Tap to build',
+                style: TextStyle(
+                  fontSize: rc.bodySM,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),

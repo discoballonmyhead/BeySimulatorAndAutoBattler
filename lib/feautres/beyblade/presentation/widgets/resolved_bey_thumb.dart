@@ -1,10 +1,10 @@
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -41,8 +41,10 @@ class _ResolvedBeyBuilderState extends State<ResolvedBeyBuilder> {
   void didUpdateWidget(covariant ResolvedBeyBuilder old) {
     super.didUpdateWidget(old);
     if (old.loadout != widget.loadout) {
-      dev.log('didUpdateWidget - Loadout changed, resolving again',
-          name: _logName);
+      dev.log(
+        'didUpdateWidget - Loadout changed, resolving again',
+        name: _logName,
+      );
       _future = GetIt.instance<ResolveBeybladeUseCase>()(widget.loadout);
     }
   }
@@ -71,8 +73,12 @@ class _ResolvedBeyBuilderState extends State<ResolvedBeyBuilder> {
 }
 
 class ResolvedBeyChip extends StatelessWidget {
-  const ResolvedBeyChip(
-      {super.key, required this.loadout, this.selected = false, this.onTap});
+  const ResolvedBeyChip({
+    super.key,
+    required this.loadout,
+    this.selected = false,
+    this.onTap,
+  });
 
   final BeybladeLoadout loadout;
   final bool selected;
@@ -89,8 +95,9 @@ class ResolvedBeyChip extends StatelessWidget {
           onTap: () {
             if (onTap != null) {
               dev.log(
-                  'ResolvedBeyChip tapped for: ${beyblade.nomenclatureName}',
-                  name: 'ResolvedBeyChip');
+                'ResolvedBeyChip tapped for: ${beyblade.nomenclatureName}',
+                name: 'ResolvedBeyChip',
+              );
               onTap!();
             }
           },
@@ -98,11 +105,13 @@ class ResolvedBeyChip extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
-              color:
-                  selected ? cs.primaryContainer : cs.surfaceContainerHighest,
+              color: selected
+                  ? cs.primaryContainer
+                  : cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(8),
-              border:
-                  selected ? Border.all(color: cs.primary, width: 1.6) : null,
+              border: selected
+                  ? Border.all(color: cs.primary, width: 1.6)
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -110,9 +119,10 @@ class ResolvedBeyChip extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: PartImageThumb(
-                      imageUrl: preferredThumbUrl(leadPart),
-                      size: 24,
-                      scale: imageScaleFor(leadPart)),
+                    imageUrl: preferredThumbUrl(leadPart),
+                    size: 24,
+                    scale: imageScaleFor(leadPart),
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -120,9 +130,10 @@ class ResolvedBeyChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                      color: selected ? cs.primary : cs.onSurfaceVariant),
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                    color: selected ? cs.primary : cs.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -130,29 +141,35 @@ class ResolvedBeyChip extends StatelessWidget {
         );
       },
       loading: (_) => const SizedBox(
-          width: 60,
-          height: 24,
-          child: Center(
-              child:
-                  SizedBox(width: 14, height: 14, child: BeybladeSpinner()))),
+        width: 60,
+        height: 24,
+        child: Center(
+          child: SizedBox(width: 14, height: 14, child: BeybladeSpinner()),
+        ),
+      ),
       failed: (_) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-            color: cs.errorContainer, borderRadius: BorderRadius.circular(8)),
-        child: Text('Unavailable',
-            style: TextStyle(fontSize: 11, color: cs.onErrorContainer)),
+          color: cs.errorContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          'Unavailable',
+          style: TextStyle(fontSize: 11, color: cs.onErrorContainer),
+        ),
       ),
     );
   }
 }
 
 class ResolvedBeyNameChip extends StatelessWidget {
-  const ResolvedBeyNameChip(
-      {super.key,
-      required this.loadout,
-      this.selected = false,
-      this.onTap,
-      this.style});
+  const ResolvedBeyNameChip({
+    super.key,
+    required this.loadout,
+    this.selected = false,
+    this.onTap,
+    this.style,
+  });
 
   final BeybladeLoadout loadout;
   final bool selected;
@@ -168,8 +185,9 @@ class ResolvedBeyNameChip extends StatelessWidget {
         onTap: () {
           if (onTap != null) {
             dev.log(
-                'ResolvedBeyNameChip tapped for: ${beyblade.nomenclatureName}',
-                name: 'ResolvedBeyNameChip');
+              'ResolvedBeyNameChip tapped for: ${beyblade.nomenclatureName}',
+              name: 'ResolvedBeyNameChip',
+            );
             onTap!();
           }
         },
@@ -185,26 +203,33 @@ class ResolvedBeyNameChip extends StatelessWidget {
             beyblade.nomenclatureName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: style ??
+            style:
+                style ??
                 TextStyle(
-                    fontSize: 11,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                    color: selected ? cs.primary : cs.onSurfaceVariant),
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  color: selected ? cs.primary : cs.onSurfaceVariant,
+                ),
           ),
         ),
       ),
       loading: (_) => const SizedBox(
-          width: 50,
-          height: 22,
-          child: Center(
-              child:
-                  SizedBox(width: 12, height: 12, child: BeybladeSpinner()))),
+        width: 50,
+        height: 22,
+        child: Center(
+          child: SizedBox(width: 12, height: 12, child: BeybladeSpinner()),
+        ),
+      ),
       failed: (_) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
-            color: cs.errorContainer, borderRadius: BorderRadius.circular(8)),
-        child: Text('Unavailable',
-            style: TextStyle(fontSize: 11, color: cs.onErrorContainer)),
+          color: cs.errorContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          'Unavailable',
+          style: TextStyle(fontSize: 11, color: cs.onErrorContainer),
+        ),
       ),
     );
   }

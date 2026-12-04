@@ -1,0 +1,144 @@
+{
+  "packagedAt": "2026-12-03T00:38:57.413133+00:00",
+  "workbooks": [
+    "beyblade_parts.xlsx",
+    "beyblade_products.xlsx"
+  ],
+  "sheets": {
+    "blades": {
+      "rowCount": 486,
+      "withImage": 486,
+      "withoutImage": 0
+    },
+    "burstLayers": {
+      "rowCount": 84,
+      "withImage": 66,
+      "withoutImage": 18
+    },
+    "ratchets": {
+      "rowCount": 420,
+      "withImage": 305,
+      "withoutImage": 115
+    },
+    "bits": {
+      "rowCount": 478,
+      "withImage": 415,
+      "withoutImage": 63
+    },
+    "lockChips": {
+      "rowCount": 84,
+      "withImage": 84,
+      "withoutImage": 0
+    },
+    "overBlades": {
+      "rowCount": 22,
+      "withImage": 20,
+      "withoutImage": 2
+    },
+    "metalBlades": {
+      "rowCount": 21,
+      "withImage": 15,
+      "withoutImage": 6
+    },
+    "mainBlades": {
+      "rowCount": 55,
+      "withImage": 34,
+      "withoutImage": 21
+    },
+    "assistBlades": {
+      "rowCount": 74,
+      "withImage": 48,
+      "withoutImage": 26
+    },
+    "bladers": {
+      "rowCount": 0,
+      "withImage": 0,
+      "withoutImage": 0
+    },
+    "products": {
+      "rowCount": 422,
+      "withImage": 263,
+      "withoutImage": 159
+    },
+    "productContents": {
+      "rowCount": 636
+    },
+    "accessories": {
+      "rowCount": 30,
+      "withImage": 27,
+      "withoutImage": 3
+    }
+  },
+  "imagesByGeneration": {
+    "X": {
+      "blades": 486,
+      "ratchets": 305,
+      "bits": 415,
+      "lockChips": 84,
+      "overBlades": 20,
+      "metalBlades": 15,
+      "mainBlades": 34,
+      "assistBlades": 48,
+      "products": 263,
+      "accessories": 27
+    },
+    "Burst": {
+      "burstLayers": 66
+    }
+  },
+  "imagesByHobby": {
+    "Beyblade": {
+      "X": 1696,
+      "Burst": 66
+    },
+    "Hasbro": {
+      "X": 1
+    }
+  },
+  "changes": {
+    "previousPackagedAt": "2026-11-17T07:40:00.702513+00:00",
+    "sheets": {
+      "assistBlades": {
+        "columnsAdded": 6
+      },
+      "bits": {
+        "rowsAdded": 11,
+        "rowsChanged": 93,
+        "columnsAdded": 3
+      },
+      "blades": {
+        "rowsChanged": 7,
+        "columnsAdded": 6
+      },
+      "burstLayers": {
+        "columnsAdded": 1
+      },
+      "lockChips": {
+        "columnsAdded": 1
+      },
+      "mainBlades": {
+        "columnsAdded": 6
+      },
+      "metalBlades": {
+        "columnsAdded": 6
+      },
+      "overBlades": {
+        "columnsAdded": 6
+      },
+      "ratchets": {
+        "columnsAdded": 6
+      }
+    },
+    "missingDataTool": {
+      "entriesSincePrevious": 187,
+      "byAction": {
+        "image": 109,
+        "add_row": 11,
+        "add_column": 41,
+        "set": 26
+      },
+      "totalEntries": 2100
+    },
+    "customColumns": []
+  }
+}

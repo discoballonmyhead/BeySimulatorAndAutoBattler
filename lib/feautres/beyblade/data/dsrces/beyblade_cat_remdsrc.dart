@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:developer' as dev;
 
 import 'package:archive/archive.dart';
-import 'package:clasher_st/core/constants/app_constants.dart';
-import 'package:clasher_st/features/beyblade/data/isolates/parsed_results.dart';
-import 'package:clasher_st/features/beyblade_tcg/beyblade_tcg.dart';
+import 'package:beyblade_simulator/core/constants/app_constants.dart';
+import 'package:beyblade_simulator/features/beyblade/data/isolates/parsed_results.dart';
+import 'package:beyblade_simulator/features/beyblade_tcg/beyblade_tcg.dart';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,13 +25,14 @@ class CatalogRelease {
   final DateTime publishedAt;
 
   factory CatalogRelease.fromJson(Map<String, dynamic> json) => CatalogRelease(
-        version: json['version'] as String,
-        releaseTag: json['releaseTag'] as String? ?? '',
-        dataUrl: json['dataUrl'] as String,
-        dataSha256: (json['dataSha256'] as String).toLowerCase(),
-        publishedAt: DateTime.fromMillisecondsSinceEpoch(
-            (json['publishedAtMillis'] as num?)?.toInt() ?? 0),
-      );
+    version: json['version'] as String,
+    releaseTag: json['releaseTag'] as String? ?? '',
+    dataUrl: json['dataUrl'] as String,
+    dataSha256: (json['dataSha256'] as String).toLowerCase(),
+    publishedAt: DateTime.fromMillisecondsSinceEpoch(
+      (json['publishedAtMillis'] as num?)?.toInt() ?? 0,
+    ),
+  );
 }
 
 class CatalogDownloadException implements Exception {
@@ -72,17 +73,20 @@ class BeybladeCatalogRemoteDataSourceImpl
   /// Deliberately works signed out. The RPC is granted to `anon`, so a
   /// first launch that hasn't logged in yet still gets current data.
   @override
-  Future<CatalogRelease?> fetchLatestRelease(
-      {String channel = 'stable'}) async {
-    final raw = await supabaseClient.rpc('beyblade_catalog_manifest',
-        params: {'p_channel': channel}).timeout(_timeout);
+  Future<CatalogRelease?> fetchLatestRelease({
+    String channel = 'stable',
+  }) async {
+    final raw = await supabaseClient
+        .rpc('beyblade_catalog_manifest', params: {'p_channel': channel})
+        .timeout(_timeout);
     if (raw is! Map || raw.isEmpty) return null;
     return CatalogRelease.fromJson(Map<String, dynamic>.from(raw));
   }
 
   @override
   Future<Map<String, String>> downloadCatalogSheets(
-      CatalogRelease release) async {
+    CatalogRelease release,
+  ) async {
     final uri = Uri.parse(release.dataUrl);
     dev.log('Downloading ${release.version} from $uri', name: _logName);
 
@@ -96,7 +100,8 @@ class BeybladeCatalogRemoteDataSourceImpl
 
     if (response.statusCode != 200) {
       throw CatalogDownloadException(
-          'Catalog download failed (HTTP ${response.statusCode}).');
+        'Catalog download failed (HTTP ${response.statusCode}).',
+      );
     }
 
     final bytes = response.bodyBytes;
@@ -132,11 +137,14 @@ class BeybladeCatalogRemoteDataSourceImpl
     final missing = tracked.difference(sheets.keys.toSet());
     if (missing.isNotEmpty) {
       throw CatalogDownloadException(
-          'Catalog release is missing: ${missing.join(', ')}.');
+        'Catalog release is missing: ${missing.join(', ')}.',
+      );
     }
 
-    dev.log('Catalog ${release.version}: ${sheets.length} sheets verified',
-        name: _logName);
+    dev.log(
+      'Catalog ${release.version}: ${sheets.length} sheets verified',
+      name: _logName,
+    );
     return sheets;
   }
 }

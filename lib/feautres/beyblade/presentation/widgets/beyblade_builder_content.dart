@@ -1,19 +1,19 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/app_dialog_widget.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/app_dialog_widget.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
 
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/bey_builder_cubit/bey_builder_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/bey_builder_cubit/bey_builder_state.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_picker_cubit/part_picker_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_picker_cubit/part_picker_state.dart';
-import 'package:clasher_st/features/beyblade/utils/catalog_randomizer.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/bey_builder_cubit/bey_builder_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/bey_builder_cubit/bey_builder_state.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_picker_cubit/part_picker_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_picker_cubit/part_picker_state.dart';
+import 'package:beyblade_simulator/features/beyblade/utils/catalog_randomizer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,8 +30,11 @@ import 'randomizer_sheet.dart';
 /// filter by generation and manufacturer, start on the generation of the
 /// parts already chosen, and a part with no image still counts as chosen.
 class BeybladeBuilderContent extends StatefulWidget {
-  const BeybladeBuilderContent(
-      {super.key, this.initialLoadout, required this.onConfirm});
+  const BeybladeBuilderContent({
+    super.key,
+    this.initialLoadout,
+    required this.onConfirm,
+  });
 
   final BeybladeLoadout? initialLoadout;
   final ValueChanged<Beyblade> onConfirm;
@@ -72,8 +75,9 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
     _overBladeCubit = picker(() async => await _partsRepo.getAllOverBlades());
     _metalBladeCubit = picker(() async => await _partsRepo.getAllMetalBlades());
     _mainBladeCubit = picker(() async => await _partsRepo.getAllMainBlades());
-    _assistBladeCubit =
-        picker(() async => await _partsRepo.getAllAssistBlades());
+    _assistBladeCubit = picker(
+      () async => await _partsRepo.getAllAssistBlades(),
+    );
 
     final loadout = widget.initialLoadout;
     if (loadout != null) _applyLoadout(loadout);
@@ -133,23 +137,27 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
   Future<void> _randomize() async {
     setState(() => _rolling = true);
     try {
-      final session =
-          await (_randomSession ??= sl<CatalogRandomizer>().openSession());
+      final session = await (_randomSession ??= sl<CatalogRandomizer>()
+          .openSession());
       final loadout = session.build(RandomizerChoice.lastUsed.filter);
       if (!mounted) return;
       if (loadout == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('No build matches the current random filters.'),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No build matches the current random filters.'),
+          ),
+        );
         return;
       }
       await _applyLoadout(loadout);
     } catch (_) {
       _randomSession = null; // retry with a fresh load next time
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('The part catalog could not be loaded.'),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('The part catalog could not be loaded.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _rolling = false);
@@ -190,7 +198,8 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
           _ModeOption(
             title: 'Lock Chip + Over/Metal Blade',
             subtitle: 'Separated build with an Over Blade and Metal Blade.',
-            selected: state.bladeMode == BladeMode.separated &&
+            selected:
+                state.bladeMode == BladeMode.separated &&
                 state.coreMode == CoreMode.overMetal,
             onTap: () {
               _builderCubit.setBladeMode(BladeMode.separated);
@@ -201,7 +210,8 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
           _ModeOption(
             title: 'Lock Chip + Main Blade',
             subtitle: 'Separated build with a Main Blade instead.',
-            selected: state.bladeMode == BladeMode.separated &&
+            selected:
+                state.bladeMode == BladeMode.separated &&
                 state.coreMode == CoreMode.main,
             onTap: () {
               _builderCubit.setBladeMode(BladeMode.separated);
@@ -230,19 +240,23 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
     if (identical(cubit, _bitCubit)) {
       final blade = s.bladeMode == BladeMode.unibody ? s.selectedBlade : null;
       final clash = blade?.hasIntegratedRatchet ?? false;
-      cubit
-          .setExclude(clash ? (p) => p is Bit && p.hasIntegratedRatchet : null);
+      cubit.setExclude(
+        clash ? (p) => p is Bit && p.hasIntegratedRatchet : null,
+      );
       if (clash) {
-        hiddenNote = 'Bits with a built-in ratchet are hidden: '
+        hiddenNote =
+            'Bits with a built-in ratchet are hidden: '
             '${blade!.name} already has one.';
       }
     } else if (identical(cubit, _bladeCubit)) {
       final bit = s.selectedBit;
       final clash = bit?.hasIntegratedRatchet ?? false;
       cubit.setExclude(
-          clash ? (p) => p is Blade && p.hasIntegratedRatchet : null);
+        clash ? (p) => p is Blade && p.hasIntegratedRatchet : null,
+      );
       if (clash) {
-        hiddenNote = 'Blades with a built-in ratchet are hidden: '
+        hiddenNote =
+            'Blades with a built-in ratchet are hidden: '
             '${bit!.name} already has one.';
       }
     } else if (identical(cubit, _ratchetCubit)) {
@@ -250,9 +264,11 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
       // those. Reset otherwise, so the filter never sticks to a later build.
       final needer = s.simpleRatchetRequiredBy;
       cubit.setExclude(
-          needer != null ? (p) => p is Ratchet && !p.isSimple : null);
+        needer != null ? (p) => p is Ratchet && !p.isSimple : null,
+      );
       if (needer != null) {
-        hiddenNote = 'Only simple ratchets are shown: ${needer.name} '
+        hiddenNote =
+            'Only simple ratchets are shown: ${needer.name} '
             'needs a simple ratchet.';
       }
     }
@@ -282,52 +298,84 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
     );
   }
 
-  _TileSpec _tile(String label, BeybladePart? part, PartPickerCubit cubit,
-          ValueChanged<BeybladePart> onSelect) =>
-      _TileSpec(
-        label: label,
-        part: part,
-        onTap: () => _openPicker(
-          title: 'Select $label',
-          cubit: cubit,
-          selected: part,
-          onSelect: onSelect,
-        ),
-      );
+  _TileSpec _tile(
+    String label,
+    BeybladePart? part,
+    PartPickerCubit cubit,
+    ValueChanged<BeybladePart> onSelect,
+  ) => _TileSpec(
+    label: label,
+    part: part,
+    onTap: () => _openPicker(
+      title: 'Select $label',
+      cubit: cubit,
+      selected: part,
+      onSelect: onSelect,
+    ),
+  );
 
   /// Exactly the tiles the current mode needs, in build order.
   List<_TileSpec> _tileSpecs(BeyBuilderState s) {
     final c = _builderCubit;
     final ratchet = _tile(
-        s.requiresSimpleRatchet ? 'Simple Ratchet' : 'Ratchet',
-        s.selectedRatchet,
-        _ratchetCubit,
-        (p) => c.selectRatchet(p as Ratchet));
-    final bit =
-        _tile('Bit', s.selectedBit, _bitCubit, (p) => c.selectBit(p as Bit));
+      s.requiresSimpleRatchet ? 'Simple Ratchet' : 'Ratchet',
+      s.selectedRatchet,
+      _ratchetCubit,
+      (p) => c.selectRatchet(p as Ratchet),
+    );
+    final bit = _tile(
+      'Bit',
+      s.selectedBit,
+      _bitCubit,
+      (p) => c.selectBit(p as Bit),
+    );
 
     if (s.bladeMode == BladeMode.unibody) {
       return [
-        _tile('Blade', s.selectedBlade, _bladeCubit,
-            (p) => c.selectBlade(p as Blade)),
+        _tile(
+          'Blade',
+          s.selectedBlade,
+          _bladeCubit,
+          (p) => c.selectBlade(p as Blade),
+        ),
         if (!s.ratchetDisabled) ratchet,
         bit,
       ];
     }
-    final lock = _tile('Lock Chip', s.selectedLockChip, _lockChipCubit,
-        (p) => c.selectLockChip(p as LockChip));
-    final assist = _tile('Assist Blade', s.selectedAssistBlade,
-        _assistBladeCubit, (p) => c.selectAssistBlade(p as AssistBlade));
+    final lock = _tile(
+      'Lock Chip',
+      s.selectedLockChip,
+      _lockChipCubit,
+      (p) => c.selectLockChip(p as LockChip),
+    );
+    final assist = _tile(
+      'Assist Blade',
+      s.selectedAssistBlade,
+      _assistBladeCubit,
+      (p) => c.selectAssistBlade(p as AssistBlade),
+    );
     return [
       lock,
       if (s.coreMode == CoreMode.main)
-        _tile('Main Blade', s.selectedMainBlade, _mainBladeCubit,
-            (p) => c.selectMainBlade(p as MainBlade))
+        _tile(
+          'Main Blade',
+          s.selectedMainBlade,
+          _mainBladeCubit,
+          (p) => c.selectMainBlade(p as MainBlade),
+        )
       else ...[
-        _tile('Over Blade', s.selectedOverBlade, _overBladeCubit,
-            (p) => c.selectOverBlade(p as OverBlade)),
-        _tile('Metal Blade', s.selectedMetalBlade, _metalBladeCubit,
-            (p) => c.selectMetalBlade(p as MetalBlade)),
+        _tile(
+          'Over Blade',
+          s.selectedOverBlade,
+          _overBladeCubit,
+          (p) => c.selectOverBlade(p as OverBlade),
+        ),
+        _tile(
+          'Metal Blade',
+          s.selectedMetalBlade,
+          _metalBladeCubit,
+          (p) => c.selectMetalBlade(p as MetalBlade),
+        ),
       ],
       assist,
       if (!s.ratchetDisabled) ratchet,
@@ -359,10 +407,14 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
                       tooltip: 'Random build',
                       icon: _rolling
                           ? const SizedBox(
-                              width: 20, height: 20, child: BeybladeSpinner())
+                              width: 20,
+                              height: 20,
+                              child: BeybladeSpinner(),
+                            )
                           : const Icon(Icons.casino_outlined),
-                      onPressed:
-                          _rolling || _loadingInitial ? null : _randomize,
+                      onPressed: _rolling || _loadingInitial
+                          ? null
+                          : _randomize,
                     ),
                     IconButton(
                       tooltip: 'Change blade type',
@@ -394,7 +446,9 @@ class _BeybladeBuilderContentState extends State<BeybladeBuilderContent> {
                       'Still needed: ${missing.join(', ')}',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          fontSize: rc.bodySM, color: cs.onSurfaceVariant),
+                        fontSize: rc.bodySM,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 HoloActionButton(
@@ -444,8 +498,11 @@ class _ModeOption extends StatelessWidget {
 }
 
 class _TileSpec {
-  const _TileSpec(
-      {required this.label, required this.part, required this.onTap});
+  const _TileSpec({
+    required this.label,
+    required this.part,
+    required this.onTap,
+  });
 
   final String label;
   final BeybladePart? part;
@@ -504,8 +561,10 @@ class _ConnectedTile extends StatelessWidget {
                     color: cs.surfaceContainerHighest,
                     shape: const ChamferBorder.tab(cut: 8),
                   ),
-                  child: Icon(Icons.add_photo_alternate_outlined,
-                      color: cs.onSurfaceVariant),
+                  child: Icon(
+                    Icons.add_photo_alternate_outlined,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
               SizedBox(width: rc.sm * 1.5),
               Expanded(
@@ -513,14 +572,18 @@ class _ConnectedTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(spec.label,
-                        style: tt.labelSmall
-                            ?.copyWith(color: cs.onSurfaceVariant)),
+                    Text(
+                      spec.label,
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     Text(
                       part?.name ?? 'Tap to select',
                       style: tt.bodyMedium?.copyWith(
-                          fontWeight: filled ? FontWeight.w700 : null,
-                          color: filled ? cs.onSurface : cs.onSurfaceVariant),
+                        fontWeight: filled ? FontWeight.w700 : null,
+                        color: filled ? cs.onSurface : cs.onSurfaceVariant,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -529,8 +592,9 @@ class _ConnectedTile extends StatelessWidget {
                         detail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                   ],
                 ),
@@ -554,9 +618,10 @@ class _Connector extends StatelessWidget {
     final rc = ResponsiveProvider.config(context);
     return Padding(
       padding: EdgeInsets.only(
-          left: rc.sm + _ConnectedTile._imageSize / 2 - 1,
-          top: rc.sm / 2,
-          bottom: rc.sm / 2),
+        left: rc.sm + _ConnectedTile._imageSize / 2 - 1,
+        top: rc.sm / 2,
+        bottom: rc.sm / 2,
+      ),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Container(width: 2, height: 12, color: cs.outline),
@@ -567,11 +632,12 @@ class _Connector extends StatelessWidget {
 
 /// Search, generation / manufacturer chips, and the list.
 class _PartPickerDialogBody extends StatefulWidget {
-  const _PartPickerDialogBody(
-      {required this.cubit,
-      required this.selectedDataId,
-      required this.onSelect,
-      this.hiddenNote});
+  const _PartPickerDialogBody({
+    required this.cubit,
+    required this.selectedDataId,
+    required this.onSelect,
+    this.hiddenNote,
+  });
 
   final PartPickerCubit cubit;
 
@@ -585,8 +651,9 @@ class _PartPickerDialogBody extends StatefulWidget {
 }
 
 class _PartPickerDialogBodyState extends State<_PartPickerDialogBody> {
-  late final TextEditingController _search =
-      TextEditingController(text: widget.cubit.state.query);
+  late final TextEditingController _search = TextEditingController(
+    text: widget.cubit.state.query,
+  );
 
   @override
   void initState() {
@@ -608,33 +675,35 @@ class _PartPickerDialogBodyState extends State<_PartPickerDialogBody> {
     return BlocBuilder<PartPickerCubit, PartPickerState>(
       bloc: widget.cubit,
       builder: (context, state) {
-        Widget chips(List<String> values, String? selected,
-                ValueChanged<String?> onTap) =>
-            values.length < 2
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: EdgeInsets.only(bottom: rc.xs),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          ChoiceChip(
-                            label: const Text('All'),
-                            selected: selected == null,
-                            onSelected: (_) => onTap(null),
-                          ),
-                          for (final v in values) ...[
-                            SizedBox(width: rc.xs),
-                            ChoiceChip(
-                              label: Text(v),
-                              selected: selected == v,
-                              onSelected: (_) => onTap(v),
-                            ),
-                          ],
-                        ],
+        Widget chips(
+          List<String> values,
+          String? selected,
+          ValueChanged<String?> onTap,
+        ) => values.length < 2
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: EdgeInsets.only(bottom: rc.xs),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: const Text('All'),
+                        selected: selected == null,
+                        onSelected: (_) => onTap(null),
                       ),
-                    ),
-                  );
+                      for (final v in values) ...[
+                        SizedBox(width: rc.xs),
+                        ChoiceChip(
+                          label: Text(v),
+                          selected: selected == v,
+                          onSelected: (_) => onTap(v),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -644,29 +713,45 @@ class _PartPickerDialogBodyState extends State<_PartPickerDialogBody> {
               child: TextField(
                 controller: _search,
                 decoration: const InputDecoration(
-                    hintText: 'Search name, code or edition…',
-                    prefixIcon: Icon(Icons.search)),
+                  hintText: 'Search name, code or edition…',
+                  prefixIcon: Icon(Icons.search),
+                ),
                 onChanged: widget.cubit.search,
               ),
             ),
             if (widget.hiddenNote != null)
               Padding(
                 padding: EdgeInsets.only(bottom: rc.xs),
-                child: Row(children: [
-                  Icon(Icons.info_outline,
-                      size: 16, color: cs.onSurfaceVariant),
-                  SizedBox(width: rc.xs),
-                  Expanded(
-                    child: Text(widget.hiddenNote!,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    SizedBox(width: rc.xs),
+                    Expanded(
+                      child: Text(
+                        widget.hiddenNote!,
                         style: TextStyle(
-                            fontSize: rc.bodySM, color: cs.onSurfaceVariant)),
-                  ),
-                ]),
+                          fontSize: rc.bodySM,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            chips(state.generations, state.generation,
-                widget.cubit.setGeneration),
-            chips(state.manufacturers, state.manufacturer,
-                widget.cubit.setManufacturer),
+            chips(
+              state.generations,
+              state.generation,
+              widget.cubit.setGeneration,
+            ),
+            chips(
+              state.manufacturers,
+              state.manufacturer,
+              widget.cubit.setManufacturer,
+            ),
             Expanded(
               child: () {
                 if (state.loading) {

@@ -1,7 +1,7 @@
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 
@@ -31,8 +31,10 @@ class PartSearchCubit extends Cubit<PartSearchState> {
     dev.log('query (#$mySeq) requested: "$trimmed"', name: _logName);
 
     if (trimmed.isEmpty) {
-      dev.log('query (#$mySeq) is empty, emitting PartSearchEmpty',
-          name: _logName);
+      dev.log(
+        'query (#$mySeq) is empty, emitting PartSearchEmpty',
+        name: _logName,
+      );
       emit(const PartSearchEmpty());
       return;
     }
@@ -46,27 +48,35 @@ class PartSearchCubit extends Cubit<PartSearchState> {
 
       if (mySeq != _seq) {
         dev.log(
-            'query (#$mySeq) superseded by newer query (#$_seq). Discarding ${results.length} results.',
-            name: _logName);
+          'query (#$mySeq) superseded by newer query (#$_seq). Discarding ${results.length} results.',
+          name: _logName,
+        );
         return;
       }
 
       dev.log(
-          'query (#$mySeq) returned ${results.length} results in ${stopWatch.elapsedMilliseconds}ms',
-          name: _logName);
+        'query (#$mySeq) returned ${results.length} results in ${stopWatch.elapsedMilliseconds}ms',
+        name: _logName,
+      );
       emit(PartSearchResults(results));
     } catch (e, st) {
       stopWatch.stop();
 
       if (mySeq != _seq) {
         dev.log(
-            'query (#$mySeq) failed, but was superseded by (#$_seq). Discarding error.',
-            name: _logName);
+          'query (#$mySeq) failed, but was superseded by (#$_seq). Discarding error.',
+          name: _logName,
+        );
         return;
       }
 
-      dev.log('query (#$mySeq) failed in ${stopWatch.elapsedMilliseconds}ms',
-          name: _logName, error: e, stackTrace: st, level: 1000);
+      dev.log(
+        'query (#$mySeq) failed in ${stopWatch.elapsedMilliseconds}ms',
+        name: _logName,
+        error: e,
+        stackTrace: st,
+        level: 1000,
+      );
       emit(PartSearchError(e.toString()));
     }
   }

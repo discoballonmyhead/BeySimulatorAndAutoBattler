@@ -1,25 +1,25 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/responsive/responsive_extras.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/bey_testing/bt_routes/bey_test_routes.dart';
-import 'package:clasher_st/features/beyblade/b_routes/beyblade_routes.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/ad_slot_placeholder.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/news/presentation/cubit/news_feed_cubit.dart';
-import 'package:clasher_st/features/news/presentation/widgets/latest_releases_section.dart';
-import 'package:clasher_st/features/settings/stngs_routes/settings_routes.dart';
-import 'package:clasher_st/features/store_tracker/route_build/store_tracker_routes.dart';
-import 'package:clasher_st/features/user_collection/domain/entities/entities.dart';
-import 'package:clasher_st/features/user_collection/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/user_collection/presentation/cubit/collection_summary_cubit/collection_summary_cubit.dart';
-import 'package:clasher_st/features/user_collection/presentation/cubit/wishlist_cubit/wishlist_cubit.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/responsive/responsive_extras.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/bey_testing/bt_routes/bey_test_routes.dart';
+import 'package:beyblade_simulator/features/beyblade/b_routes/beyblade_routes.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/ad_slot_placeholder.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/news/presentation/cubit/news_feed_cubit.dart';
+import 'package:beyblade_simulator/features/news/presentation/widgets/latest_releases_section.dart';
+import 'package:beyblade_simulator/features/settings/stngs_routes/settings_routes.dart';
+import 'package:beyblade_simulator/features/store_tracker/route_build/store_tracker_routes.dart';
+import 'package:beyblade_simulator/features/user_collection/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/user_collection/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/cubit/collection_summary_cubit/collection_summary_cubit.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/cubit/wishlist_cubit/wishlist_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -92,7 +92,11 @@ class _BeybladeHomePageState extends State<_BeybladeHomeView> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-              rc.horizontalPadding, rc.md, rc.horizontalPadding, rc.xxl),
+            rc.horizontalPadding,
+            rc.md,
+            rc.horizontalPadding,
+            rc.xxl,
+          ),
           children: [
             // ── Feature strip ──────────────────────────────────────────────
             // Splits on tablet and up, via deviceInfo.shouldShowSplitLayout.
@@ -104,7 +108,9 @@ class _BeybladeHomePageState extends State<_BeybladeHomeView> {
                 builder: (context, state) {
                   if (state.loading) {
                     return const SizedBox(
-                        height: 112, child: Center(child: BeybladeSpinner()));
+                      height: 112,
+                      child: Center(child: BeybladeSpinner()),
+                    );
                   }
                   if (state.releases.isEmpty) return const SizedBox.shrink();
                   return LatestReleasesCard(
@@ -137,8 +143,11 @@ class _BeybladeHomePageState extends State<_BeybladeHomeView> {
             BlocConsumer<CollectionSummaryCubit, CollectionSummaryState>(
               listener: (context, state) {
                 if (state.loading || _userHasToggled) return;
-                setState(() => _expandedGeneration =
-                    initiallyExpandedGeneration(state.summaries));
+                setState(
+                  () => _expandedGeneration = initiallyExpandedGeneration(
+                    state.summaries,
+                  ),
+                );
               },
               builder: (context, state) {
                 if (state.loading) {
@@ -167,8 +176,8 @@ class _BeybladeHomePageState extends State<_BeybladeHomeView> {
                           _userHasToggled = true;
                           _expandedGeneration =
                               _expandedGeneration == summary.generation
-                                  ? null
-                                  : summary.generation;
+                              ? null
+                              : summary.generation;
                         }),
                       ),
                   ],
@@ -247,7 +256,7 @@ class _BeybladeHomePageState extends State<_BeybladeHomeView> {
     );
   }
 
-//TODO push thiss to the shell page
+  //TODO push thiss to the shell page
   /// The policy-update notice sits under the list, outside the scroll view,
   /// so it stays on screen until it is accepted. Takes no space otherwise.
   // Widget _withPolicyBar(Widget content) => Column(
@@ -272,11 +281,17 @@ class _EmptyCollectionCard extends StatelessWidget {
         padding: const EdgeInsets.all(28),
         child: Column(
           children: [
-            Icon(Icons.inventory_2_outlined,
-                size: 34, color: cs.onSurfaceVariant.withValues(alpha: 0.7)),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 34,
+              color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+            ),
             const SizedBox(height: 12),
-            Text(TrTokens.emptyCollectionTitleTxt.tr,
-                style: tt.titleSmall, textAlign: TextAlign.center),
+            Text(
+              TrTokens.emptyCollectionTitleTxt.tr,
+              style: tt.titleSmall,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 4),
             Text(
               TrTokens.emptyCollectionDescTxt.tr,
@@ -329,25 +344,33 @@ class _GenerationSummaryTile extends StatelessWidget {
                     child: Row(
                       children: [
                         Flexible(
-                          child: Text(summary.generation,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tt.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w800)),
+                          child: Text(
+                            summary.generation,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                         if (summary.isLatest) ...[
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: ShapeDecoration(
                               color: cs.primaryContainer,
                               shape: AppTheme.bevelChip,
                             ),
-                            child: Text(TrTokens.latestTxt.tr,
-                                style: tt.labelSmall?.copyWith(
-                                    color: cs.onPrimaryContainer,
-                                    fontWeight: FontWeight.w700)),
+                            child: Text(
+                              TrTokens.latestTxt.tr,
+                              style: tt.labelSmall?.copyWith(
+                                color: cs.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ],
                       ],
@@ -379,8 +402,12 @@ class _GenerationSummaryTile extends StatelessWidget {
                               spacing: 16,
                               runSpacing: 10,
                               children: summary.countsByPartType.entries
-                                  .map((e) => _CountChip(
-                                      groupKey: e.key, count: e.value))
+                                  .map(
+                                    (e) => _CountChip(
+                                      groupKey: e.key,
+                                      count: e.value,
+                                    ),
+                                  )
                                   .toList(),
                             ),
                             const SizedBox(height: 14),
@@ -449,8 +476,10 @@ class _CountChip extends StatelessWidget {
         children: [
           Icon(iconForGroupKey(groupKey), size: 18, color: cs.onSurfaceVariant),
           const SizedBox(width: 5),
-          Text('$count',
-              style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            '$count',
+            style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ],
       ),
     );
@@ -499,22 +528,28 @@ class _NavCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right,
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+              Icon(
+                Icons.chevron_right,
+                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
             ],
           ),
         ),

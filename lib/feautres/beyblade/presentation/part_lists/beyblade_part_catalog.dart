@@ -9,15 +9,15 @@
 // PartList / PartRef keep their exact shape ({"blade": ["12"]}), so saved
 // lists and tournament rules stay compatible.
 
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
-import 'package:clasher_st/features/beyblade/parts_list.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
 import 'package:flutter/material.dart';
 
 /// One part type as PartRef knows it ("blade") and as the catalog knows it
@@ -203,16 +203,15 @@ class PartPickerSheet extends StatefulWidget {
     required BeybladePartCatalog catalog,
     required PartListKind kind,
     bool allowGroup = false,
-  }) =>
-      showModalBottomSheet<List<PartRef>>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        constraints: const BoxConstraints(maxWidth: 720),
-        builder: (_) => PartPickerSheet._(
-            catalog: catalog, kind: kind, allowGroup: allowGroup),
-      );
+  }) => showModalBottomSheet<List<PartRef>>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 720),
+    builder: (_) =>
+        PartPickerSheet._(catalog: catalog, kind: kind, allowGroup: allowGroup),
+  );
 
   @override
   State<PartPickerSheet> createState() => _PartPickerSheetState();
@@ -239,25 +238,25 @@ class _PartPickerSheetState extends State<PartPickerSheet> {
 
   List<ListablePart> _results() {
     final q = _query.text.trim().toLowerCase();
-    final list = widget.catalog.all.where((p) {
-      if (_type != null && p.type.refKey != _type) return false;
-      if (!_showVariants && q.isEmpty && p.isVariant) return false;
-      if (q.isEmpty) return true;
-      return p.part.name.toLowerCase().contains(q) ||
-          p.part.code.toLowerCase().contains(q) ||
-          (p.part.variantLabel?.toLowerCase().contains(q) ?? false);
-    }).toList()
-      ..sort((a, b) {
-        final t = kListablePartTypes
-            .indexOf(a.type)
-            .compareTo(kListablePartTypes.indexOf(b.type));
-        if (t != 0) return t;
-        final n = a.part.name.toLowerCase().compareTo(
-              b.part.name.toLowerCase(),
-            );
-        if (n != 0) return n;
-        return (a.isVariant ? 1 : 0).compareTo(b.isVariant ? 1 : 0);
-      });
+    final list =
+        widget.catalog.all.where((p) {
+          if (_type != null && p.type.refKey != _type) return false;
+          if (!_showVariants && q.isEmpty && p.isVariant) return false;
+          if (q.isEmpty) return true;
+          return p.part.name.toLowerCase().contains(q) ||
+              p.part.code.toLowerCase().contains(q) ||
+              (p.part.variantLabel?.toLowerCase().contains(q) ?? false);
+        }).toList()..sort((a, b) {
+          final t = kListablePartTypes
+              .indexOf(a.type)
+              .compareTo(kListablePartTypes.indexOf(b.type));
+          if (t != 0) return t;
+          final n = a.part.name.toLowerCase().compareTo(
+            b.part.name.toLowerCase(),
+          );
+          if (n != 0) return n;
+          return (a.isVariant ? 1 : 0).compareTo(b.isVariant ? 1 : 0);
+        });
     return list.length > 300 ? list.sublist(0, 300) : list;
   }
 
@@ -392,13 +391,13 @@ class _PartPickerSheetState extends State<PartPickerSheet> {
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(right: 6),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          onSelected: (_) => onTap(),
-        ),
-      );
+    padding: const EdgeInsets.only(right: 6),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    ),
+  );
 }
 
 class _PartRow extends StatelessWidget {

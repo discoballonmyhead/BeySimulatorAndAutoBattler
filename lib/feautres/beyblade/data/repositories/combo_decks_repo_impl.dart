@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:developer' as dev;
 import 'dart:math' as math;
 
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_ldsrc.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/combo_decks_remote.dart';
-import 'package:clasher_st/features/beyblade/data/models/models.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_ldsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/combo_decks_remote.dart';
+import 'package:beyblade_simulator/features/beyblade/data/models/models.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
 
 /// Pages of combos and decks for the Combos & Decks page and the picker.
 ///

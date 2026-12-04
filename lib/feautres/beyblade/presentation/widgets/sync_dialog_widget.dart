@@ -1,9 +1,9 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_dialog_widget.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/sync_progress_view.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_dialog_widget.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/sync_progress_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,7 +29,8 @@ class SyncDialogLauncher {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                  'Please wait while we prepare the local parts database. This makes the app lighting fast!'),
+                'Please wait while we prepare the local parts database. This makes the app lighting fast!',
+              ),
               const SizedBox(height: 24),
               // Use our fixed view!
               SyncProgressView(state: state),

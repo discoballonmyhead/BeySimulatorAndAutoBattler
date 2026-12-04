@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
 import 'package:flutter/material.dart';
 
 /// Search field + the phone-copy note + a paged list that loads the next
@@ -44,8 +44,9 @@ class PagedListView<T> extends StatefulWidget {
 }
 
 class _PagedListViewState<T> extends State<PagedListView<T>> {
-  late final TextEditingController _search =
-      TextEditingController(text: widget.state.query);
+  late final TextEditingController _search = TextEditingController(
+    text: widget.state.query,
+  );
   Timer? _debounce;
 
   @override
@@ -95,16 +96,25 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         if (s.fromDevice)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
-              Icon(Icons.cloud_off_outlined,
-                  size: 16, color: cs.onSurfaceVariant),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(TrTokens.savedOnPhoneNote.tr,
-                    style:
-                        TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-              ),
-            ]),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.cloud_off_outlined,
+                  size: 16,
+                  color: cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    TrTokens.savedOnPhoneNote.tr,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         if (widget.header != null) widget.header!,
         Expanded(child: _body(context)),
@@ -119,7 +129,9 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     }
     if (s.failed && s.items.isEmpty) {
       return _Retry(
-          text: TrTokens.listLoadFailedTxt.tr, onRetry: widget.onRefresh);
+        text: TrTokens.listLoadFailedTxt.tr,
+        onRetry: widget.onRefresh,
+      );
     }
     if (s.loaded && s.items.isEmpty) {
       if (s.query.isEmpty) return widget.empty;
@@ -156,9 +168,10 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     final s = widget.state;
     if (s.moreFailed) {
       return _Retry(
-          text: TrTokens.loadMoreFailedTxt.tr,
-          onRetry: widget.onLoadMore,
-          compact: true);
+        text: TrTokens.loadMoreFailedTxt.tr,
+        onRetry: widget.onLoadMore,
+        compact: true,
+      );
     }
     if (s.hasMore) {
       if (!s.loadingMore) {
@@ -182,8 +195,11 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
 }
 
 class _Retry extends StatelessWidget {
-  const _Retry(
-      {required this.text, required this.onRetry, this.compact = false});
+  const _Retry({
+    required this.text,
+    required this.onRetry,
+    this.compact = false,
+  });
 
   final String text;
   final Future<void> Function() onRetry;
@@ -206,9 +222,12 @@ class _Retry extends StatelessWidget {
     );
     if (compact) {
       return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12), child: content);
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: content,
+      );
     }
     return Center(
-        child: Padding(padding: const EdgeInsets.all(24), child: content));
+      child: Padding(padding: const EdgeInsets.all(24), child: content),
+    );
   }
 }

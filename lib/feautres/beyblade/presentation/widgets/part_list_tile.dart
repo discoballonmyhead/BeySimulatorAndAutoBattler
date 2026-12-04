@@ -1,7 +1,7 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/theme/app_theme.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/theme/app_theme.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
 import 'package:flutter/material.dart';
 
 import 'part_image_thumb.dart';
@@ -11,8 +11,12 @@ import 'part_image_thumb.dart';
 /// manufacturer (a Hasbro and a Takara Tomy release of the same part),
 /// and a caution marker when the part's data isn't verified yet.
 class PartListTile extends StatelessWidget {
-  const PartListTile(
-      {super.key, required this.part, this.onTap, this.selected = false});
+  const PartListTile({
+    super.key,
+    required this.part,
+    this.onTap,
+    this.selected = false,
+  });
 
   final BeybladePart part;
   final VoidCallback? onTap;
@@ -49,20 +53,28 @@ class PartListTile extends StatelessWidget {
           ? cs.primaryContainer.withValues(alpha: 0.5)
           : Colors.transparent,
       child: ListTile(
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: rc.sm, vertical: rc.sm / 2),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: rc.sm,
+          vertical: rc.sm / 2,
+        ),
         leading: PartImageThumb(
-            imageUrl: preferredThumbUrl(part), scale: imageScaleFor(part)),
+          imageUrl: preferredThumbUrl(part),
+          scale: imageScaleFor(part),
+        ),
         title: Text.rich(
-          TextSpan(children: [
-            TextSpan(text: part.name),
-            if (variant != null && variant.isNotEmpty)
-              TextSpan(
-                text: '  $variant',
-                style: TextStyle(
-                    color: cs.onSurfaceVariant, fontWeight: FontWeight.w500),
-              ),
-          ]),
+          TextSpan(
+            children: [
+              TextSpan(text: part.name),
+              if (variant != null && variant.isNotEmpty)
+                TextSpan(
+                  text: '  $variant',
+                  style: TextStyle(
+                    color: cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+            ],
+          ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: tt.titleSmall,
@@ -82,8 +94,11 @@ class PartListTile extends StatelessWidget {
               Tooltip(
                 //TODO TR THIS
                 message: 'Data for this part is not verified yet',
-                child: Icon(Icons.report_outlined,
-                    size: 14, color: HoloTokens.of(context).warning),
+                child: Icon(
+                  Icons.report_outlined,
+                  size: 14,
+                  color: HoloTokens.of(context).warning,
+                ),
               ),
             ],
           ],

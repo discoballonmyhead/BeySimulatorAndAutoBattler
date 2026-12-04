@@ -1,5 +1,5 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -18,11 +18,11 @@ enum PartListKind {
   deck;
 
   static PartListKind fromJson(String? value) => switch (value) {
-        'approve' => approve,
-        'pool' => pool,
-        'deck' => deck,
-        _ => ban,
-      };
+    'approve' => approve,
+    'pool' => pool,
+    'deck' => deck,
+    _ => ban,
+  };
 
   String toJson() => name;
 
@@ -36,33 +36,33 @@ enum PartListKind {
   bool get isOrganizerKit => this == pool || this == deck;
 
   String get label => switch (this) {
-        ban => TrTokens.banListTxt.tr,
-        approve => TrTokens.approveListTxt.tr,
-        pool => TrTokens.kitKindPool.tr,
-        deck => TrTokens.kitKindDeck.tr,
-      };
+    ban => TrTokens.banListTxt.tr,
+    approve => TrTokens.approveListTxt.tr,
+    pool => TrTokens.kitKindPool.tr,
+    deck => TrTokens.kitKindDeck.tr,
+  };
 
   String get shortLabel => switch (this) {
-        ban => TrTokens.banShortTxt.tr,
-        approve => TrTokens.approveShortTxt.tr,
-        pool => TrTokens.kitKindPoolShort.tr,
-        deck => TrTokens.kitKindDeckShort.tr,
-      };
+    ban => TrTokens.banShortTxt.tr,
+    approve => TrTokens.approveShortTxt.tr,
+    pool => TrTokens.kitKindPoolShort.tr,
+    deck => TrTokens.kitKindDeckShort.tr,
+  };
 
   /// What the kit does, in one sentence players and hosts can both read.
   String get rule => switch (this) {
-        ban => TrTokens.ruleBanTxt.tr,
-        approve => TrTokens.ruleApproveTxt.tr,
-        pool => TrTokens.kitRulePool.tr,
-        deck => TrTokens.kitRuleDeck.tr,
-      };
+    ban => TrTokens.ruleBanTxt.tr,
+    approve => TrTokens.ruleApproveTxt.tr,
+    pool => TrTokens.kitRulePool.tr,
+    deck => TrTokens.kitRuleDeck.tr,
+  };
 
   IconData get icon => switch (this) {
-        ban => Icons.block,
-        approve => Icons.verified_outlined,
-        pool => Icons.inventory_2_outlined,
-        deck => Icons.style_outlined,
-      };
+    ban => Icons.block,
+    approve => Icons.verified_outlined,
+    pool => Icons.inventory_2_outlined,
+    deck => Icons.style_outlined,
+  };
 }
 
 /// One part: its type and its data id.
@@ -97,25 +97,25 @@ class KitDeck extends Equatable {
 
   /// Keeps only filled loadout fields, as text.
   static Map<String, String> cleanCombo(Map<String, dynamic> loadout) => {
-        for (final e in loadout.entries)
-          if (e.key.endsWith('DataId') &&
-              e.value != null &&
-              '${e.value}'.trim().isNotEmpty)
-            e.key: '${e.value}'.trim(),
-      };
+    for (final e in loadout.entries)
+      if (e.key.endsWith('DataId') &&
+          e.value != null &&
+          '${e.value}'.trim().isNotEmpty)
+        e.key: '${e.value}'.trim(),
+  };
 
   factory KitDeck.fromJson(Map<String, dynamic> json) => KitDeck(
-        name: (json['name'] as String?) ?? '',
-        combos: [
-          for (final c in (json['combos'] as List?) ?? const [])
-            if (c is Map) cleanCombo(Map<String, dynamic>.from(c)),
-        ],
-      );
+    name: (json['name'] as String?) ?? '',
+    combos: [
+      for (final c in (json['combos'] as List?) ?? const [])
+        if (c is Map) cleanCombo(Map<String, dynamic>.from(c)),
+    ],
+  );
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'combos': [for (final c in combos) Map<String, String>.of(c)],
-      };
+    'name': name,
+    'combos': [for (final c in combos) Map<String, String>.of(c)],
+  };
 
   /// How a combo reads, top to bottom (the server stores keys sorted
   /// alphabetically, so order is restored here).
@@ -132,12 +132,11 @@ class KitDeck extends Equatable {
 
   /// The parts of [combo], in reading order.
   static List<PartRef> comboParts(Map<String, String> combo) => [
-        for (final k in fieldOrder)
-          if (combo[k] != null) PartRef.fromLoadoutField(k, combo[k]!),
-        for (final e in combo.entries)
-          if (!fieldOrder.contains(e.key))
-            PartRef.fromLoadoutField(e.key, e.value),
-      ];
+    for (final k in fieldOrder)
+      if (combo[k] != null) PartRef.fromLoadoutField(k, combo[k]!),
+    for (final e in combo.entries)
+      if (!fieldOrder.contains(e.key)) PartRef.fromLoadoutField(e.key, e.value),
+  ];
 
   /// The parts of combo [i], in reading order.
   List<PartRef> partsOf(int i) => comboParts(combos[i]);
@@ -186,12 +185,8 @@ class PartList extends Equatable {
 
   /// "12 parts" / "3 decks · 3 combos".
   String get sizeLabel => kind == PartListKind.deck
-      ? '${deckCount == 1 ? TrTokens.kitOneDeck.tr : TrTokens.kitDecksCount.trParams({
-                  'count': deckCount
-                })}'
-          ' · ${comboCount == 1 ? TrTokens.oneComboTxt.tr : TrTokens.combosTxt.trParams({
-                  'count': comboCount
-                })}'
+      ? '${deckCount == 1 ? TrTokens.kitOneDeck.tr : TrTokens.kitDecksCount.trParams({'count': deckCount})}'
+            ' · ${comboCount == 1 ? TrTokens.oneComboTxt.tr : TrTokens.combosTxt.trParams({'count': comboCount})}'
       : TrTokens.partsCountFormat.tr.replaceFirst('%s', '$partCount');
 
   bool contains(PartRef part) =>
@@ -200,10 +195,12 @@ class PartList extends Equatable {
   /// Adds [part] at the end of its type's group. No-op if already there.
   PartList withPart(PartRef part) {
     if (contains(part)) return this;
-    return copyWith(parts: {
-      ...parts,
-      part.partType: [...?parts[part.partType], part.dataId],
-    });
+    return copyWith(
+      parts: {
+        ...parts,
+        part.partType: [...?parts[part.partType], part.dataId],
+      },
+    );
   }
 
   PartList withoutPart(PartRef part) {
@@ -236,15 +233,14 @@ class PartList extends Equatable {
     PartListKind? kind,
     Map<String, List<String>>? parts,
     List<KitDeck>? decks,
-  }) =>
-      PartList(
-        id: id,
-        name: name ?? this.name,
-        kind: kind ?? this.kind,
-        parts: parts ?? this.parts,
-        decks: decks ?? this.decks,
-        updatedAt: updatedAt,
-      );
+  }) => PartList(
+    id: id,
+    name: name ?? this.name,
+    kind: kind ?? this.kind,
+    parts: parts ?? this.parts,
+    decks: decks ?? this.decks,
+    updatedAt: updatedAt,
+  );
 
   /// Same contents, not tied to the saved kit: editing it can't change
   /// the original.
@@ -270,11 +266,12 @@ class PartList extends Equatable {
   }
 
   Map<String, List<String>> get partsJson => {
-        for (final e in parts.entries) e.key: List.of(e.value),
-      };
+    for (final e in parts.entries) e.key: List.of(e.value),
+  };
 
-  List<Map<String, dynamic>> get decksJson =>
-      [for (final d in decks) d.toJson()];
+  List<Map<String, dynamic>> get decksJson => [
+    for (final d in decks) d.toJson(),
+  ];
 
   @override
   List<Object?> get props => [id, name, kind, parts, decks, updatedAt];
@@ -295,8 +292,10 @@ abstract class PartCatalog {
 
   /// Lets the user pick one or more parts at once (e.g. a part together
   /// with all its recolors). Empty if they cancel. Defaults to [pickPart].
-  Future<List<PartRef>> pickParts(BuildContext context,
-      {required PartListKind kind}) async {
+  Future<List<PartRef>> pickParts(
+    BuildContext context, {
+    required PartListKind kind,
+  }) async {
     final part = await pickPart(context, kind: kind);
     return part == null ? const [] : [part];
   }
@@ -319,7 +318,9 @@ abstract class PartCatalog {
   /// catalog has proper labels.
   String typeLabel(String partType) {
     final spaced = partType.replaceAllMapped(
-        RegExp(r'(?<=[a-z0-9])([A-Z])'), (m) => ' ${m[1]!.toLowerCase()}');
+      RegExp(r'(?<=[a-z0-9])([A-Z])'),
+      (m) => ' ${m[1]!.toLowerCase()}',
+    );
     return spaced.isEmpty
         ? partType
         : spaced[0].toUpperCase() + spaced.substring(1);

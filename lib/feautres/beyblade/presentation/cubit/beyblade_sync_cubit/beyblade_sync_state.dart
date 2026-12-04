@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 enum SyncTask { metadata }
@@ -45,8 +45,11 @@ class SyncFinished extends BeybladeSyncState {
 }
 
 class SyncError extends BeybladeSyncState {
-  const SyncError(
-      {this.task, required this.message, required this.wasUserInitiated});
+  const SyncError({
+    this.task,
+    required this.message,
+    required this.wasUserInitiated,
+  });
   final SyncTask? task;
   final String message;
   final bool wasUserInitiated;

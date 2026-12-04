@@ -1,11 +1,14 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DecksState extends Equatable {
-  const DecksState(
-      {this.loading = true, this.decks = const [], this.errorMessage});
+  const DecksState({
+    this.loading = true,
+    this.decks = const [],
+    this.errorMessage,
+  });
 
   final bool loading;
   final List<Deck> decks;
@@ -38,10 +41,13 @@ class DecksCubit extends Cubit<DecksState> {
       await load();
       return true;
     } on ArgumentError catch (e) {
-      emit(DecksState(
+      emit(
+        DecksState(
           loading: false,
           decks: state.decks,
-          errorMessage: e.message.toString()));
+          errorMessage: e.message.toString(),
+        ),
+      );
       return false;
     }
   }

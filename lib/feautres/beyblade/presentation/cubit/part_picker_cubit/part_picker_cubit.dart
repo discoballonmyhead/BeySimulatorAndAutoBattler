@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'part_picker_state.dart';
@@ -56,8 +56,12 @@ class PartPickerCubit extends Cubit<PartPickerState> {
       emit(next.copyWith(results: _filter(next)));
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(
-          loading: false, error: 'Could not load parts. Try again.'));
+      emit(
+        state.copyWith(
+          loading: false,
+          error: 'Could not load parts. Try again.',
+        ),
+      );
     }
   }
 

@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 class DeckSlotsState extends Equatable {

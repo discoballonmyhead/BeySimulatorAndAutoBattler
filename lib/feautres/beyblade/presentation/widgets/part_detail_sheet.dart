@@ -1,9 +1,9 @@
-import 'package:clasher_st/core/responsive/responsive_provider.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
+import 'package:beyblade_simulator/core/responsive/responsive_provider.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
 import 'package:flutter/material.dart';
 
 /// A part at a glance: picture, name, type, legality, mass, edition, its
@@ -29,7 +29,11 @@ class PartDetailSheet extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          rc.horizontalPadding, 0, rc.horizontalPadding, rc.lg),
+        rc.horizontalPadding,
+        0,
+        rc.horizontalPadding,
+        rc.lg,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,10 +53,12 @@ class PartDetailSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(part.name,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.titleLarge),
+                    Text(
+                      part.name,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.titleLarge,
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       [
@@ -85,10 +91,12 @@ class PartDetailSheet extends StatelessWidget {
           _row(context, 'Maker', part.manufacturer),
           if (part.description != null) ...[
             SizedBox(height: rc.sm),
-            Text(part.description!,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: tt.bodySmall?.copyWith(height: 1.4)),
+            Text(
+              part.description!,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodySmall?.copyWith(height: 1.4),
+            ),
           ],
           if (!stats.isEmpty) ...[
             SizedBox(height: rc.sm),
@@ -127,17 +135,21 @@ class PartDetailSheet extends StatelessWidget {
         children: [
           Flexible(
             flex: 2,
-            child: Text(label,
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            child: Text(
+              label,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
           ),
           const SizedBox(width: 12),
           Flexible(
             flex: 3,
-            child: Text(value,
-                textAlign: TextAlign.end,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: tt.titleSmall),
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: tt.titleSmall,
+            ),
           ),
         ],
       ),

@@ -1,12 +1,12 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/pages/link_problem_page.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/holo_extras.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_list_editcubit/part_list_edit_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_list_editor.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/pages/link_problem_page.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/holo_extras.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_list_editcubit/part_list_edit_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_list_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +25,8 @@ class PartListEditPage extends StatefulWidget {
 
 class _PartListEditPageState extends State<PartListEditPage> {
   late final _name = TextEditingController(
-      text: context.read<PartListEditCubit>().state.draft.name);
+    text: context.read<PartListEditCubit>().state.draft.name,
+  );
 
   @override
   void dispose() {
@@ -41,10 +42,16 @@ class _PartListEditPageState extends State<PartListEditPage> {
     final messenger = ScaffoldMessenger.of(context);
     switch (state.status) {
       case PartListEditStatus.saved:
-        messenger.showSnackBar(SnackBar(
-          content: Text(TrTokens.savedToListsFormat.tr
-              .replaceFirst('%s', state.draft.name)),
-        ));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              TrTokens.savedToListsFormat.tr.replaceFirst(
+                '%s',
+                state.draft.name,
+              ),
+            ),
+          ),
+        );
         context.pop();
         return;
       case PartListEditStatus.deleted:
@@ -60,9 +67,8 @@ class _PartListEditPageState extends State<PartListEditPage> {
 
   void _save() {
     if (_name.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(TrTokens.nameListToSaveMsg.tr)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(TrTokens.nameListToSaveMsg.tr)));
       return;
     }
     context.read<PartListEditCubit>().save();
@@ -112,23 +118,23 @@ class _PartListEditPageState extends State<PartListEditPage> {
       builder: (context, state) => switch (state.status) {
         PartListEditStatus.notFound => const LinkProblemPage(),
         PartListEditStatus.loading => _shell(
-            context,
-            title: '',
-            body: const Center(child: BeybladeSpinner()),
-          ),
+          context,
+          title: '',
+          body: const Center(child: BeybladeSpinner()),
+        ),
         PartListEditStatus.failure => _shell(
-            context,
-            title: '',
-            body: HoloEmptyState(
-              icon: Icons.error_outline,
-              title: TrTokens.listLoadFailedTxt.tr,
-              message: state.error,
-              action: HoloActionButton(
-                label: TrTokens.retryTxt.tr,
-                onPressed: context.read<PartListEditCubit>().retry,
-              ),
+          context,
+          title: '',
+          body: HoloEmptyState(
+            icon: Icons.error_outline,
+            title: TrTokens.listLoadFailedTxt.tr,
+            message: state.error,
+            action: HoloActionButton(
+              label: TrTokens.retryTxt.tr,
+              onPressed: context.read<PartListEditCubit>().retry,
             ),
           ),
+        ),
         _ => _form(context, state),
       },
     );
@@ -155,8 +161,9 @@ class _PartListEditPageState extends State<PartListEditPage> {
     return _shell(
       context,
       title: state.isNew
-          ? TrTokens.kitNewTitle
-              .trParams({'kind': state.draft.kind.label.toLowerCase()})
+          ? TrTokens.kitNewTitle.trParams({
+              'kind': state.draft.kind.label.toLowerCase(),
+            })
           : TrTokens.settingsEditKit.tr,
       actions: [
         if (!state.isNew)
@@ -173,7 +180,11 @@ class _PartListEditPageState extends State<PartListEditPage> {
       ],
       body: Padding(
         padding: EdgeInsets.fromLTRB(
-            rc.horizontalPadding, rc.md, rc.horizontalPadding, rc.sm),
+          rc.horizontalPadding,
+          rc.md,
+          rc.horizontalPadding,
+          rc.sm,
+        ),
         child: ListView(
           children: [
             HoloInput(

@@ -1,6 +1,6 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
 import 'package:flutter/material.dart';
 
 class SyncProgressView extends StatelessWidget {
@@ -18,17 +18,14 @@ class SyncProgressView extends StatelessWidget {
       SyncIdle() => (0.0, 'Waiting to start…'),
       SyncReady() => (1.0, 'Already up to date.'),
       SyncRunning(:final progress) => switch (progress) {
-          SyncStarted() => (0.0, 'Starting…'),
-          SyncInProgress(:final fraction, :final message) => (
-              fraction,
-              message
-            ),
-          _ => (0.0, 'Processing…')
-        },
+        SyncStarted() => (0.0, 'Starting…'),
+        SyncInProgress(:final fraction, :final message) => (fraction, message),
+        _ => (0.0, 'Processing…'),
+      },
       SyncFinished(:final summary) => (
-          1.0,
-          'Loaded ${summary.totalRecords} parts successfully.'
-        ),
+        1.0,
+        'Loaded ${summary.totalRecords} parts successfully.',
+      ),
       SyncError(:final message) => (0.0, message),
     };
 
@@ -51,8 +48,8 @@ class SyncProgressView extends StatelessWidget {
         Text(
           message,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: state is SyncError ? cs.error : cs.onSurfaceVariant,
-              ),
+            color: state is SyncError ? cs.error : cs.onSurfaceVariant,
+          ),
         ),
       ],
     );

@@ -1,5 +1,5 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'bey_builder_state.dart';
@@ -25,24 +25,29 @@ class BeyBuilderCubit extends Cubit<BeyBuilderState> {
   /// carry over.
   void setBladeMode(BladeMode mode) {
     if (mode == state.bladeMode) return;
-    emit(BeyBuilderState(
+    emit(
+      BeyBuilderState(
         bladeMode: mode,
         coreMode: state.coreMode,
         selectedRatchet: state.selectedRatchet,
-        selectedBit: state.selectedBit));
+        selectedBit: state.selectedBit,
+      ),
+    );
     _resolve();
   }
 
   void setCoreMode(CoreMode mode) {
     if (mode == state.coreMode) return;
-    emit(BeyBuilderState(
-      bladeMode: state.bladeMode,
-      coreMode: mode,
-      selectedRatchet: state.selectedRatchet,
-      selectedBit: state.selectedBit,
-      selectedLockChip: state.selectedLockChip,
-      selectedAssistBlade: state.selectedAssistBlade,
-    ));
+    emit(
+      BeyBuilderState(
+        bladeMode: state.bladeMode,
+        coreMode: mode,
+        selectedRatchet: state.selectedRatchet,
+        selectedBit: state.selectedBit,
+        selectedLockChip: state.selectedLockChip,
+        selectedAssistBlade: state.selectedAssistBlade,
+      ),
+    );
     _resolve();
   }
 
@@ -52,12 +57,15 @@ class BeyBuilderCubit extends Cubit<BeyBuilderState> {
   /// (see [simpleRatchetConflict]); the ratchet picker then offers only
   /// simple ratchets.
   void selectBlade(Blade blade) {
-    emit(state.copyWith(
-      selectedBlade: blade,
-      clearRatchet: blade.hasIntegratedRatchet ||
-          simpleRatchetConflict(state.selectedRatchet, blade: blade),
-      clearBit: integratedRatchetConflict(blade, state.selectedBit),
-    ));
+    emit(
+      state.copyWith(
+        selectedBlade: blade,
+        clearRatchet:
+            blade.hasIntegratedRatchet ||
+            simpleRatchetConflict(state.selectedRatchet, blade: blade),
+        clearBit: integratedRatchetConflict(blade, state.selectedBit),
+      ),
+    );
     _resolve();
   }
 
@@ -74,13 +82,16 @@ class BeyBuilderCubit extends Cubit<BeyBuilderState> {
     // alongside this rebuild, since it's the same rule as Blade's.
     // A built-in-ratchet bit drops a built-in-ratchet blade (unibody only;
     // separated tops have no ratchet of their own).
-    final conflict = state.bladeMode == BladeMode.unibody &&
+    final conflict =
+        state.bladeMode == BladeMode.unibody &&
         integratedRatchetConflict(state.selectedBlade, bit);
-    emit(state.copyWith(
-      selectedBit: bit,
-      clearRatchet: bit.hasIntegratedRatchet,
-      clearBlade: conflict,
-    ));
+    emit(
+      state.copyWith(
+        selectedBit: bit,
+        clearRatchet: bit.hasIntegratedRatchet,
+        clearBlade: conflict,
+      ),
+    );
     _resolve();
   }
 
@@ -107,11 +118,15 @@ class BeyBuilderCubit extends Cubit<BeyBuilderState> {
   /// Like [selectBlade]: an assist blade that needs a simple ratchet drops
   /// a ratchet that isn't one.
   void selectAssistBlade(AssistBlade assistBlade) {
-    emit(state.copyWith(
-      selectedAssistBlade: assistBlade,
-      clearRatchet: simpleRatchetConflict(state.selectedRatchet,
-          assistBlade: assistBlade),
-    ));
+    emit(
+      state.copyWith(
+        selectedAssistBlade: assistBlade,
+        clearRatchet: simpleRatchetConflict(
+          state.selectedRatchet,
+          assistBlade: assistBlade,
+        ),
+      ),
+    );
     _resolve();
   }
 
@@ -138,30 +153,38 @@ class BeyBuilderCubit extends Cubit<BeyBuilderState> {
     // An impossible saved build (two built-in ratchets) loads without its
     // bit, so the user picks a compatible one instead of saving it again.
     if (unibody && integratedRatchetConflict(blade, bit)) bit = null;
-    final integrated = (unibody && (blade?.hasIntegratedRatchet ?? false)) ||
+    final integrated =
+        (unibody && (blade?.hasIntegratedRatchet ?? false)) ||
         (bit?.hasIntegratedRatchet ?? false);
     // A saved build from before the simple-ratchet rule (or from data that
     // changed since) loads without its ratchet, so a simple one gets picked.
-    if (simpleRatchetConflict(ratchet,
-        blade: unibody ? blade : null,
-        assistBlade: unibody ? null : assistBlade)) {
+    if (simpleRatchetConflict(
+      ratchet,
+      blade: unibody ? blade : null,
+      assistBlade: unibody ? null : assistBlade,
+    )) {
       ratchet = null;
     }
-    emit(BeyBuilderState(
-      bladeMode: bladeMode,
-      coreMode: coreMode,
-      selectedBlade: unibody ? blade : null,
-      selectedRatchet: integrated ? null : ratchet,
-      selectedBit: bit,
-      selectedLockChip: unibody ? null : lockChip,
-      selectedOverBlade:
-          !unibody && coreMode == CoreMode.overMetal ? overBlade : null,
-      selectedMetalBlade:
-          !unibody && coreMode == CoreMode.overMetal ? metalBlade : null,
-      selectedMainBlade:
-          !unibody && coreMode == CoreMode.main ? mainBlade : null,
-      selectedAssistBlade: unibody ? null : assistBlade,
-    ));
+    emit(
+      BeyBuilderState(
+        bladeMode: bladeMode,
+        coreMode: coreMode,
+        selectedBlade: unibody ? blade : null,
+        selectedRatchet: integrated ? null : ratchet,
+        selectedBit: bit,
+        selectedLockChip: unibody ? null : lockChip,
+        selectedOverBlade: !unibody && coreMode == CoreMode.overMetal
+            ? overBlade
+            : null,
+        selectedMetalBlade: !unibody && coreMode == CoreMode.overMetal
+            ? metalBlade
+            : null,
+        selectedMainBlade: !unibody && coreMode == CoreMode.main
+            ? mainBlade
+            : null,
+        selectedAssistBlade: unibody ? null : assistBlade,
+      ),
+    );
     _resolve();
   }
 
@@ -231,9 +254,10 @@ class BeyBuilderCubit extends Cubit<BeyBuilderState> {
       if (blade == null) return null;
       if (integratedRatchetConflict(blade, bit)) return null;
       return BeybladeLoadout(
-          bladeDataId: blade.dataId,
-          ratchetDataId: state.selectedRatchet?.dataId,
-          bitDataId: bit.dataId);
+        bladeDataId: blade.dataId,
+        ratchetDataId: state.selectedRatchet?.dataId,
+        bitDataId: bit.dataId,
+      );
     }
 
     final lockChip = state.selectedLockChip;

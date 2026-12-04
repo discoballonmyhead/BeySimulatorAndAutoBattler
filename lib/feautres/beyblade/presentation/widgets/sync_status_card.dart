@@ -1,7 +1,7 @@
-import 'package:clasher_st/core/responsive/responsive_provider.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/sync_dialog_widget.dart';
+import 'package:beyblade_simulator/core/responsive/responsive_provider.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/sync_dialog_widget.dart';
 import 'package:flutter/material.dart';
 
 class SyncStatusCard extends StatelessWidget {

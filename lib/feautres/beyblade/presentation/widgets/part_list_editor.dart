@@ -1,15 +1,15 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/holo_extras.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/parts_list.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/bey_builder_sheet.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
-import 'package:clasher_st/features/tournaments/presentation/pages/deck_registration_page.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/holo_extras.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/bey_builder_sheet.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
+import 'package:beyblade_simulator/features/tournaments/presentation/pages/deck_registration_page.dart';
 import 'package:flutter/material.dart';
 
 /// The colour a kit kind reads in: bans red, allowed green, organiser kits
@@ -89,8 +89,12 @@ class _PartListEditorState extends State<PartListEditor>
     if (refs.isEmpty || !mounted) return;
     final added = refs.where((r) => !list.contains(r)).toList();
     if (added.isEmpty) {
-      _snack(TrTokens.partAlreadyOnListFormat.tr
-          .replaceFirst('%s', catalog.nameOf(refs.first)));
+      _snack(
+        TrTokens.partAlreadyOnListFormat.tr.replaceFirst(
+          '%s',
+          catalog.nameOf(refs.first),
+        ),
+      );
       return;
     }
     var next = list;
@@ -118,23 +122,26 @@ class _PartListEditorState extends State<PartListEditor>
     final current = index == null
         ? null
         : [for (final c in list.decks[index].combos) _loadoutOf(c)]
-            .whereType<BeybladeLoadout>()
-            .toList();
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (pageContext) => DeckRegistrationPage(
-        title: index == null
-            ? TrTokens.kitAddDeckTitle.tr
-            : TrTokens.kitEditDeckTitle.tr,
-        tournamentName:
-            list.name.isEmpty ? TrTokens.kitDeckKitName.tr : list.name,
-        beyCount: size,
-        initialBeys: current,
-        onSubmit: (beys, _) async {
-          built = beys;
-          if (pageContext.mounted) Navigator.of(pageContext).pop();
-        },
+              .whereType<BeybladeLoadout>()
+              .toList();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (pageContext) => DeckRegistrationPage(
+          title: index == null
+              ? TrTokens.kitAddDeckTitle.tr
+              : TrTokens.kitEditDeckTitle.tr,
+          tournamentName: list.name.isEmpty
+              ? TrTokens.kitDeckKitName.tr
+              : list.name,
+          beyCount: size,
+          initialBeys: current,
+          onSubmit: (beys, _) async {
+            built = beys;
+            if (pageContext.mounted) Navigator.of(pageContext).pop();
+          },
+        ),
       ),
-    ));
+    );
     final beys = built;
     if (beys == null || !mounted) return;
     final combos = [for (final b in beys) KitDeck.cleanCombo(b.toJson())];
@@ -142,21 +149,28 @@ class _PartListEditorState extends State<PartListEditor>
         ? TrTokens.kitDeckNumbered.trParams({'n': list.decks.length + 1})
         : list.decks[index].name;
     widget.onChanged(
-        list.withDeck(KitDeck(name: name, combos: combos), index: index));
+      list.withDeck(
+        KitDeck(name: name, combos: combos),
+        index: index,
+      ),
+    );
   }
 
   /// Rebuilds one combo of a deck in the bey builder, keeping the others.
   Future<void> _editCombo(int deckIndex, int comboIndex) async {
     final deck = widget.list.decks[deckIndex];
-    final l = await BeyBuilderSheet.show(context,
-        initialLoadout: _loadoutOf(deck.combos[comboIndex]));
+    final l = await BeyBuilderSheet.show(
+      context,
+      initialLoadout: _loadoutOf(deck.combos[comboIndex]),
+    );
     if (l == null || !mounted) return;
     final latest = widget.list.decks[deckIndex];
     final combos = [...latest.combos];
     if (comboIndex >= combos.length) return;
     combos[comboIndex] = KitDeck.cleanCombo(l.toJson());
-    widget.onChanged(widget.list
-        .withDeck(latest.copyWith(combos: combos), index: deckIndex));
+    widget.onChanged(
+      widget.list.withDeck(latest.copyWith(combos: combos), index: deckIndex),
+    );
   }
 
   Future<void> _renameDeck(int index) async {
@@ -170,24 +184,38 @@ class _PartListEditorState extends State<PartListEditor>
     );
     if (name == null || name.isEmpty || !mounted) return;
     final d = widget.list.decks[index];
-    widget
-        .onChanged(widget.list.withDeck(d.copyWith(name: name), index: index));
+    widget.onChanged(
+      widget.list.withDeck(d.copyWith(name: name), index: index),
+    );
   }
 
   Future<void> _fromMeta() async {
     final list = widget.list;
     if (list.kind == PartListKind.deck) {
-      final combos = await MetaPicksSheet.showCombos(context,
-          catalog: catalog, pick: _size);
+      final combos = await MetaPicksSheet.showCombos(
+        context,
+        catalog: catalog,
+        pick: _size,
+      );
       if (combos == null || !mounted) return;
-      widget.onChanged(list.withDeck(KitDeck(
-          name: TrTokens.kitMetaDeckNumbered
-              .trParams({'n': list.decks.length + 1}),
-          combos: combos)));
+      widget.onChanged(
+        list.withDeck(
+          KitDeck(
+            name: TrTokens.kitMetaDeckNumbered.trParams({
+              'n': list.decks.length + 1,
+            }),
+            combos: combos,
+          ),
+        ),
+      );
       return;
     }
-    final refs = await MetaPicksSheet.showParts(context,
-        catalog: catalog, kind: list.kind, already: list);
+    final refs = await MetaPicksSheet.showParts(
+      context,
+      catalog: catalog,
+      kind: list.kind,
+      already: list,
+    );
     if (refs == null || refs.isEmpty || !mounted) return;
     var next = list;
     for (final r in refs) {
@@ -213,14 +241,19 @@ class _PartListEditorState extends State<PartListEditor>
             value: list.kind,
             onChanged: (k) => widget.onChanged(list.copyWith(kind: k)),
             options: [
-              for (final k in kinds) HoloOption(k, k.label, icon: k.icon)
+              for (final k in kinds) HoloOption(k, k.label, icon: k.icon),
             ],
           ),
           const SizedBox(height: 8),
         ],
-        Text(list.kind.rule,
-            style: TextStyle(
-                fontSize: 12.5, height: 1.35, color: cs.onSurfaceVariant)),
+        Text(
+          list.kind.rule,
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.35,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
         SizedBox(height: rc.md),
         if (list.kind == PartListKind.deck)
           ..._deckBody(context, list)
@@ -281,11 +314,14 @@ class _PartListEditorState extends State<PartListEditor>
       for (final entry in list.parts.entries) ...[
         HoloSubLabel(
           title: catalog.typeLabel(entry.key),
-          trailing: Text('${entry.value.length}',
-              style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurfaceVariant)),
+          trailing: Text(
+            '${entry.value.length}',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
         ),
         const SizedBox(height: 6),
         Wrap(
@@ -322,26 +358,34 @@ class _PartListEditorState extends State<PartListEditor>
       ] else
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Row(children: [
-            HoloPill(
-                label:
-                    TrTokens.kitCombosPerDeckCount.trParams({'count': _size}),
+          child: Row(
+            children: [
+              HoloPill(
+                label: TrTokens.kitCombosPerDeckCount.trParams({
+                  'count': _size,
+                }),
                 color: cs.primary,
-                icon: Icons.style_outlined),
-            if (widget.combosPerDeck != null &&
-                list.comboCount != 0 &&
-                list.comboCount != widget.combosPerDeck) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  TrTokens.kitDeckSizeMismatch.trParams(
-                      {'have': list.comboCount, 'need': widget.combosPerDeck}),
-                  style: TextStyle(
-                      fontSize: 12, color: HoloTokens.of(context).danger),
-                ),
+                icon: Icons.style_outlined,
               ),
+              if (widget.combosPerDeck != null &&
+                  list.comboCount != 0 &&
+                  list.comboCount != widget.combosPerDeck) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    TrTokens.kitDeckSizeMismatch.trParams({
+                      'have': list.comboCount,
+                      'need': widget.combosPerDeck,
+                    }),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: HoloTokens.of(context).danger,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
       if (list.decks.isEmpty)
         HoloCard(
@@ -376,10 +420,11 @@ class _PartListEditorState extends State<PartListEditor>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                        color: cs.onSurface),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: cs.onSurface,
+                    ),
                   ),
                 ),
                 PopupMenuButton<String>(
@@ -388,12 +433,17 @@ class _PartListEditorState extends State<PartListEditor>
                   shape: const ChamferBorder.tab(cut: 10),
                   itemBuilder: (_) => [
                     PopupMenuItem(
-                        value: 'rename', child: Text(TrTokens.kitRename.tr)),
+                      value: 'rename',
+                      child: Text(TrTokens.kitRename.tr),
+                    ),
                     PopupMenuItem(
-                        value: 'replace',
-                        child: Text(TrTokens.kitEditCombos.tr)),
+                      value: 'replace',
+                      child: Text(TrTokens.kitEditCombos.tr),
+                    ),
                     PopupMenuItem(
-                        value: 'remove', child: Text(TrTokens.removeTxt.tr)),
+                      value: 'remove',
+                      child: Text(TrTokens.removeTxt.tr),
+                    ),
                   ],
                   onSelected: (v) {
                     switch (v) {
@@ -418,20 +468,21 @@ class _PartListEditorState extends State<PartListEditor>
                     children: [
                       SizedBox(
                         width: 22,
-                        child: Text('${c + 1}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.primaryText(cs),
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            )),
+                        child: Text(
+                          '${c + 1}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.primaryText(cs),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ),
                       for (final p in deck.partsOf(c).take(3))
                         Padding(
                           padding: const EdgeInsets.only(right: 4),
-                          child: catalog.thumbnail(p, size: 22) ??
+                          child:
+                              catalog.thumbnail(p, size: 22) ??
                               const SizedBox.shrink(),
                         ),
                       const SizedBox(width: 4),
@@ -445,8 +496,11 @@ class _PartListEditorState extends State<PartListEditor>
                       ),
                       Tooltip(
                         message: TrTokens.kitEditCombo.tr,
-                        child: Icon(Icons.edit_outlined,
-                            size: 16, color: cs.onSurfaceVariant),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -493,7 +547,9 @@ class _PartListPreviewState extends State<PartListPreview>
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-          fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        fontSize: 12,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }
@@ -504,12 +560,13 @@ class _PartListPreviewState extends State<PartListPreview>
 /// out), to start a kit from. Parts: tick any to add. Combos: tick exactly
 /// as many as a deck holds.
 class MetaPicksSheet extends StatefulWidget {
-  const MetaPicksSheet._(
-      {required this.catalog,
-      required this.combos,
-      this.kind,
-      this.already,
-      this.pick = 3});
+  const MetaPicksSheet._({
+    required this.catalog,
+    required this.combos,
+    this.kind,
+    this.already,
+    this.pick = 3,
+  });
 
   final PartCatalog catalog;
   final bool combos;
@@ -524,9 +581,14 @@ class MetaPicksSheet extends StatefulWidget {
     required PartList already,
   }) async {
     final r = await _show(
-        context,
-        MetaPicksSheet._(
-            catalog: catalog, combos: false, kind: kind, already: already));
+      context,
+      MetaPicksSheet._(
+        catalog: catalog,
+        combos: false,
+        kind: kind,
+        already: already,
+      ),
+    );
     return r?.cast<PartRef>();
   }
 
@@ -536,7 +598,9 @@ class MetaPicksSheet extends StatefulWidget {
     required int pick,
   }) async {
     final r = await _show(
-        context, MetaPicksSheet._(catalog: catalog, combos: true, pick: pick));
+      context,
+      MetaPicksSheet._(catalog: catalog, combos: true, pick: pick),
+    );
     return r?.cast<Map<String, String>>();
   }
 
@@ -568,20 +632,20 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
   }
 
   void _reload(bool yearly) => setState(() {
-        _yearly = yearly;
-        _picked.clear();
-        _rows = _load();
-      });
+    _yearly = yearly;
+    _picked.clear();
+    _rows = _load();
+  });
 
   bool get _ready =>
       widget.combos ? _picked.length == widget.pick : _picked.isNotEmpty;
 
   String get _title => switch (widget.kind) {
-        PartListKind.ban => TrTokens.metaBanTitle.tr,
-        PartListKind.approve => TrTokens.metaAllowTitle.tr,
-        PartListKind.pool => TrTokens.metaPoolTitle.tr,
-        _ => TrTokens.metaDeckTitle.tr,
-      };
+    PartListKind.ban => TrTokens.metaBanTitle.tr,
+    PartListKind.approve => TrTokens.metaAllowTitle.tr,
+    PartListKind.pool => TrTokens.metaPoolTitle.tr,
+    _ => TrTokens.metaDeckTitle.tr,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -602,10 +666,16 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
               ),
               HoloSegmented<bool>(
                 options: [
-                  HoloOption(false, TrTokens.metaThisMonth.tr,
-                      icon: Icons.calendar_view_month),
-                  HoloOption(true, TrTokens.metaThisYear.tr,
-                      icon: Icons.calendar_today_outlined),
+                  HoloOption(
+                    false,
+                    TrTokens.metaThisMonth.tr,
+                    icon: Icons.calendar_view_month,
+                  ),
+                  HoloOption(
+                    true,
+                    TrTokens.metaThisYear.tr,
+                    icon: Icons.calendar_today_outlined,
+                  ),
                 ],
                 value: _yearly,
                 onChanged: _reload,
@@ -644,8 +714,12 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
                       padding: EdgeInsets.zero,
                       child: ListView.builder(
                         itemCount: rows.length,
-                        itemBuilder: (context, i) => _row(context, rows[i], i,
-                            last: i == rows.length - 1),
+                        itemBuilder: (context, i) => _row(
+                          context,
+                          rows[i],
+                          i,
+                          last: i == rows.length - 1,
+                        ),
                       ),
                     );
                   },
@@ -655,13 +729,15 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
               HoloActionButton(
                 label: widget.combos
                     ? (_ready
-                        ? TrTokens.metaAddThisDeck.tr
-                        : TrTokens.metaPickMore
-                            .trParams({'count': widget.pick - _picked.length}))
+                          ? TrTokens.metaAddThisDeck.tr
+                          : TrTokens.metaPickMore.trParams({
+                              'count': widget.pick - _picked.length,
+                            }))
                     : (_picked.isEmpty
-                        ? TrTokens.metaPickParts.tr
-                        : TrTokens.metaAddCount
-                            .trParams({'count': _picked.length})),
+                          ? TrTokens.metaPickParts.tr
+                          : TrTokens.metaAddCount.trParams({
+                              'count': _picked.length,
+                            })),
                 icon: Icons.check,
                 expand: true,
                 onPressed: !_ready
@@ -669,11 +745,14 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
                     : () async {
                         final rows = await _rows;
                         if (!context.mounted) return;
-                        final picked =
-                            (_picked.toList()..sort()).map((i) => rows[i]);
-                        Navigator.of(context).pop<List<Object>>(widget.combos
-                            ? [for (final r in picked) (r as MetaCombo).combo]
-                            : [for (final r in picked) (r as MetaPart).ref]);
+                        final picked = (_picked.toList()..sort()).map(
+                          (i) => rows[i],
+                        );
+                        Navigator.of(context).pop<List<Object>>(
+                          widget.combos
+                              ? [for (final r in picked) (r as MetaCombo).combo]
+                              : [for (final r in picked) (r as MetaPart).ref],
+                        );
                       },
               ),
             ],
@@ -693,15 +772,19 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
     if (row is MetaPart) {
       name =
           '${widget.catalog.nameOf(row.ref)} · ${widget.catalog.typeLabel(row.ref.partType)}';
-      stats = TrTokens.metaWinStats.trParams(
-          {'rate': row.winRate.toStringAsFixed(1), 'games': row.games});
+      stats = TrTokens.metaWinStats.trParams({
+        'rate': row.winRate.toStringAsFixed(1),
+        'games': row.games,
+      });
       thumb = widget.catalog.thumbnail(row.ref, size: 34);
       already = widget.already?.contains(row.ref) ?? false;
     } else {
       final c = row as MetaCombo;
       name = widget.catalog.comboName(c.combo);
-      stats = TrTokens.metaWinStats
-          .trParams({'rate': c.winRate.toStringAsFixed(1), 'games': c.games});
+      stats = TrTokens.metaWinStats.trParams({
+        'rate': c.winRate.toStringAsFixed(1),
+        'games': c.games,
+      });
     }
     final blocked =
         already || (!on && widget.combos && _picked.length >= widget.pick);
@@ -711,42 +794,49 @@ class _MetaPicksSheetState extends State<MetaPicksSheet> {
       onTap: blocked ? null : toggle,
       child: Container(
         decoration: BoxDecoration(
-            border:
-                last ? null : Border(bottom: BorderSide(color: cs.outline))),
+          border: last ? null : Border(bottom: BorderSide(color: cs.outline)),
+        ),
         padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
         child: Row(
           children: [
             SizedBox(
               width: 26,
-              child: Text('${i + 1}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.primaryText(cs),
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  )),
+              child: Text(
+                '${i + 1}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.primaryText(cs),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             ),
             if (thumb != null) ...[thumb, const SizedBox(width: 10)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface)),
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface,
+                    ),
+                  ),
                   const SizedBox(height: 1),
-                  Text(already ? TrTokens.metaAlreadyInKit.tr : stats,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: cs.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      )),
+                  Text(
+                    already ? TrTokens.metaAlreadyInKit.tr : stats,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: cs.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
             ),

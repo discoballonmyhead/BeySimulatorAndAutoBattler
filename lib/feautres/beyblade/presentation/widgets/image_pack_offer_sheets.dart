@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/core/constants/app_constants.dart';
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/app_info_chip.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_state.dart';
+import 'package:beyblade_simulator/core/constants/app_constants.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/app_info_chip.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_state.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,8 +80,10 @@ class ImagePacks {
       await box.put(_offerKey, true);
       return true;
     } catch (e) {
-      dev.log('Offer flag unavailable, skipping the offer: $e',
-          name: 'ImagePacks');
+      dev.log(
+        'Offer flag unavailable, skipping the offer: $e',
+        name: 'ImagePacks',
+      );
       return false;
     }
   }
@@ -92,7 +94,8 @@ class ImagePacks {
     if (_active.contains(cubit.state.phase)) return false;
     await cubit.downloadCompleteAssets(generation);
     final s = cubit.state;
-    final ok = s.generation == generation &&
+    final ok =
+        s.generation == generation &&
         (s.phase == AssetDownloadPhase.completed ||
             (s.phase != AssetDownloadPhase.failed &&
                 !_active.contains(s.phase) &&
@@ -105,8 +108,9 @@ class ImagePacks {
   /// fails is skipped; the rest still download.
   static Future<void> downloadAll(List<String> generations) async {
     if (queue.value.isNotEmpty) return;
-    final todo =
-        generations.where((g) => !downloaded.value.contains(g)).toList();
+    final todo = generations
+        .where((g) => !downloaded.value.contains(g))
+        .toList();
     if (todo.isEmpty) return;
     queue.value = todo;
     final cubit = sl<AssetDownloadCubit>();
@@ -119,7 +123,7 @@ class ImagePacks {
         await download(g);
         queue.value = [
           for (final x in queue.value)
-            if (x != g) x
+            if (x != g) x,
         ];
       }
     } finally {
@@ -139,8 +143,10 @@ class ImagePackOfferSheet extends StatefulWidget {
 
   final bool onboarding;
 
-  static Future<void> show(BuildContext context,
-      {bool onboarding = false}) async {
+  static Future<void> show(
+    BuildContext context, {
+    bool onboarding = false,
+  }) async {
     if (kIsWeb) return;
     await ImagePacks.load();
     if (!context.mounted) return;
@@ -203,78 +209,90 @@ class _ImagePackOfferSheetState extends State<ImagePackOfferSheet> {
             valueListenable: ImagePacks.downloaded,
             builder: (context, downloaded, _) =>
                 ValueListenableBuilder<List<String>>(
-              valueListenable: ImagePacks.queue,
-              builder: (context, queue, _) {
-                final anyActive =
-                    _active.contains(state.phase) || queue.isNotEmpty;
-                return Padding(
-                  padding: EdgeInsets.fromLTRB(
-                      rc.horizontalPadding, 0, rc.horizontalPadding, rc.md),
-                  child: FutureBuilder<List<String>>(
-                    future: _generations,
-                    builder: (context, snap) {
-                      final loading =
-                          snap.connectionState != ConnectionState.done;
-                      final gens = snap.data ?? const <String>[];
-                      final missing =
-                          gens.where((g) => !downloaded.contains(g)).toList();
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          HoloSectionLabel(
-                            title: TrTokens.imgPackHead.tr,
-                            info: InfoChip(
-                              title: TrTokens.imgPackInfoHead.tr,
-                              popupIcon: Icons.photo_library_outlined,
-                              details: TrTokens.imgPackInfo.tr,
-                            ),
-                            alignInfoEnd: true,
-                          ),
-                          SizedBox(height: rc.sm),
-                          Text(
-                            widget.onboarding
-                                ? TrTokens.imgPackIntroOnboarding.tr
-                                : TrTokens.imgPackIntroSettings.tr,
-                            style: TextStyle(
-                                fontSize: rc.body, color: cs.onSurfaceVariant),
-                          ),
-                          SizedBox(height: rc.md),
-                          Flexible(
-                            child: loading
-                                ? const Padding(
-                                    padding: EdgeInsets.all(24),
-                                    child: Center(child: BeybladeSpinner()),
-                                  )
-                                : gens.isEmpty
-                                    ? Text(TrTokens.imgPackNoCatalog.tr,
+                  valueListenable: ImagePacks.queue,
+                  builder: (context, queue, _) {
+                    final anyActive =
+                        _active.contains(state.phase) || queue.isNotEmpty;
+                    return Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        rc.horizontalPadding,
+                        0,
+                        rc.horizontalPadding,
+                        rc.md,
+                      ),
+                      child: FutureBuilder<List<String>>(
+                        future: _generations,
+                        builder: (context, snap) {
+                          final loading =
+                              snap.connectionState != ConnectionState.done;
+                          final gens = snap.data ?? const <String>[];
+                          final missing = gens
+                              .where((g) => !downloaded.contains(g))
+                              .toList();
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              HoloSectionLabel(
+                                title: TrTokens.imgPackHead.tr,
+                                info: InfoChip(
+                                  title: TrTokens.imgPackInfoHead.tr,
+                                  popupIcon: Icons.photo_library_outlined,
+                                  details: TrTokens.imgPackInfo.tr,
+                                ),
+                                alignInfoEnd: true,
+                              ),
+                              SizedBox(height: rc.sm),
+                              Text(
+                                widget.onboarding
+                                    ? TrTokens.imgPackIntroOnboarding.tr
+                                    : TrTokens.imgPackIntroSettings.tr,
+                                style: TextStyle(
+                                  fontSize: rc.body,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                              SizedBox(height: rc.md),
+                              Flexible(
+                                child: loading
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(24),
+                                        child: Center(child: BeybladeSpinner()),
+                                      )
+                                    : gens.isEmpty
+                                    ? Text(
+                                        TrTokens.imgPackNoCatalog.tr,
                                         style: TextStyle(
-                                            color: cs.onSurfaceVariant))
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                      )
                                     : _PackGrid(
                                         generations: gens,
                                         state: state,
                                         downloaded: downloaded,
                                         queue: queue,
                                       ),
-                          ),
-                          SizedBox(height: rc.lg),
-                          _Buttons(
-                            onboarding: widget.onboarding,
-                            anyActive: anyActive,
-                            queue: queue,
-                            missing: missing,
-                            allDone:
-                                !loading && gens.isNotEmpty && missing.isEmpty,
-                            onDownloadAll: () =>
-                                unawaited(ImagePacks.downloadAll(gens)),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+                              ),
+                              SizedBox(height: rc.lg),
+                              _Buttons(
+                                onboarding: widget.onboarding,
+                                anyActive: anyActive,
+                                queue: queue,
+                                missing: missing,
+                                allDone:
+                                    !loading &&
+                                    gens.isNotEmpty &&
+                                    missing.isEmpty,
+                                onDownloadAll: () =>
+                                    unawaited(ImagePacks.downloadAll(gens)),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
           ),
         ),
       ),
@@ -347,13 +365,14 @@ class _PackRow extends StatelessWidget {
   final bool blocked;
 
   String _phaseLabel() => switch (state.phase) {
-        AssetDownloadPhase.fetchingReleaseInfo => TrTokens.imgPackPreparing.tr,
-        AssetDownloadPhase.downloading =>
-          TrTokens.imgPackDownloading.trArgs([(state.progress * 100).round()]),
-        AssetDownloadPhase.extracting => TrTokens.imgPackUnpacking.tr,
-        AssetDownloadPhase.updatingLocalData => TrTokens.imgPackFinishing.tr,
-        _ => '',
-      };
+    AssetDownloadPhase.fetchingReleaseInfo => TrTokens.imgPackPreparing.tr,
+    AssetDownloadPhase.downloading => TrTokens.imgPackDownloading.trArgs([
+      (state.progress * 100).round(),
+    ]),
+    AssetDownloadPhase.extracting => TrTokens.imgPackUnpacking.tr,
+    AssetDownloadPhase.updatingLocalData => TrTokens.imgPackFinishing.tr,
+    _ => '',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -366,19 +385,25 @@ class _PackRow extends StatelessWidget {
 
     Widget trailing;
     if (active) {
-      trailing =
-          const SizedBox(width: 20, height: 20, child: BeybladeSpinner());
+      trailing = const SizedBox(
+        width: 20,
+        height: 20,
+        child: BeybladeSpinner(),
+      );
     } else if (queued) {
       trailing = HoloPill(
-          label: TrTokens.imgPackQueued.tr, color: cs.onSurfaceVariant);
+        label: TrTokens.imgPackQueued.tr,
+        color: cs.onSurfaceVariant,
+      );
     } else if (onDevice) {
       trailing = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           HoloPill(
-              label: TrTokens.imgPackOnDevice.tr,
-              color: t.success,
-              icon: Icons.check),
+            label: TrTokens.imgPackOnDevice.tr,
+            color: t.success,
+            icon: Icons.check,
+          ),
           IconButton(
             tooltip: TrTokens.imgPackDownloadAgain.tr,
             visualDensity: VisualDensity.compact,
@@ -395,8 +420,9 @@ class _PackRow extends StatelessWidget {
         icon: failed ? Icons.refresh : Icons.download_rounded,
         dense: true,
         variant: HoloButtonVariant.outline,
-        onPressed:
-            blocked ? null : () => unawaited(ImagePacks.download(generation)),
+        onPressed: blocked
+            ? null
+            : () => unawaited(ImagePacks.download(generation)),
       );
     }
 
@@ -414,8 +440,10 @@ class _PackRow extends StatelessWidget {
                   TrTokens.imgPackGeneration.trArgs([generation]),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      TextStyle(fontSize: rc.body, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontSize: rc.body,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               SizedBox(width: rc.sm),
@@ -425,20 +453,24 @@ class _PackRow extends StatelessWidget {
           if (active) ...[
             SizedBox(height: rc.sm),
             HoloProgressBar(
-                value: state.phase == AssetDownloadPhase.downloading
-                    ? state.progress
-                    : 1),
+              value: state.phase == AssetDownloadPhase.downloading
+                  ? state.progress
+                  : 1,
+            ),
             SizedBox(height: rc.xs),
-            Text(_phaseLabel(),
-                style:
-                    TextStyle(fontSize: rc.bodySM, color: cs.onSurfaceVariant)),
+            Text(
+              _phaseLabel(),
+              style: TextStyle(fontSize: rc.bodySM, color: cs.onSurfaceVariant),
+            ),
           ],
           if (failed && state.errorMessage != null) ...[
             SizedBox(height: rc.xs),
-            Text(state.errorMessage!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: rc.bodySM, color: t.danger)),
+            Text(
+              state.errorMessage!,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: rc.bodySM, color: t.danger),
+            ),
           ],
         ],
       ),
@@ -478,9 +510,10 @@ class _Buttons extends StatelessWidget {
     } else if (allDone) {
       all = Center(
         child: HoloPill(
-            label: TrTokens.imgPackAllDone.tr,
-            color: t.success,
-            icon: Icons.check_circle_outline),
+          label: TrTokens.imgPackAllDone.tr,
+          color: t.success,
+          icon: Icons.check_circle_outline,
+        ),
       );
     } else {
       all = HoloActionButton(
@@ -494,8 +527,8 @@ class _Buttons extends StatelessWidget {
     final close = HoloActionButton(
       label: onboarding
           ? (anyActive
-              ? TrTokens.imgPackContinueBusy.tr
-              : TrTokens.continueTxt.tr)
+                ? TrTokens.imgPackContinueBusy.tr
+                : TrTokens.continueTxt.tr)
           : TrTokens.closeTxt.tr,
       icon: onboarding ? Icons.arrow_forward : Icons.close,
       expand: true,

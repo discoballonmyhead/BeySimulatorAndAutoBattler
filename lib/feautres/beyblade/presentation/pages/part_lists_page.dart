@@ -10,15 +10,15 @@
 // create-tournament page (route BeybladeRoutes.partLists). Creating and
 // editing a kit is its own route: PartListEditPage.
 
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/b_routes/beyblade_routes.dart';
-import 'package:clasher_st/features/beyblade/parts_list.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_list_editor.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/b_routes/beyblade_routes.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_list_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -30,9 +30,11 @@ class PartListsPage extends StatelessWidget {
   /// and nothing comes back (this page updates from the repository).
   void _open(BuildContext context, PartList list) {
     final id = list.id;
-    context.push(id == null
-        ? BeybladeRoutes.partListNewOf(list.kind)
-        : BeybladeRoutes.partListEdit(id));
+    context.push(
+      id == null
+          ? BeybladeRoutes.partListNewOf(list.kind)
+          : BeybladeRoutes.partListEdit(id),
+    );
   }
 
   @override
@@ -56,14 +58,19 @@ class PartListsPage extends StatelessWidget {
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                  rc.horizontalPadding, rc.md, rc.horizontalPadding, rc.lg),
+                rc.horizontalPadding,
+                rc.md,
+                rc.horizontalPadding,
+                rc.lg,
+              ),
               children: [
                 Text(
                   TrTokens.kitsPageIntro.tr,
                   style: TextStyle(
-                      fontSize: rc.bodySM,
-                      height: 1.4,
-                      color: cs.onSurfaceVariant),
+                    fontSize: rc.bodySM,
+                    height: 1.4,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
                 SizedBox(height: rc.md),
                 HoloActionRail(
@@ -85,9 +92,10 @@ class PartListsPage extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(state.error!,
-                              style:
-                                  TextStyle(fontSize: 13, color: cs.onSurface)),
+                          child: Text(
+                            state.error!,
+                            style: TextStyle(fontSize: 13, color: cs.onSurface),
+                          ),
                         ),
                         HoloActionButton(
                           label: TrTokens.retryTxt.tr,
@@ -111,10 +119,11 @@ class PartListsPage extends StatelessWidget {
                 SizedBox(height: rc.sm),
                 if (rules.isEmpty)
                   _empty(
-                      context,
-                      Icons.rule_outlined,
-                      TrTokens.noSavedListsYetTxt.tr,
-                      TrTokens.kitsRulesEmpty.tr)
+                    context,
+                    Icons.rule_outlined,
+                    TrTokens.noSavedListsYetTxt.tr,
+                    TrTokens.kitsRulesEmpty.tr,
+                  )
                 else
                   for (final list in rules)
                     KitCard(list: list, onTap: () => _open(context, list)),
@@ -129,10 +138,11 @@ class PartListsPage extends StatelessWidget {
                 SizedBox(height: rc.sm),
                 if (kits.isEmpty)
                   _empty(
-                      context,
-                      Icons.style_outlined,
-                      TrTokens.kitsOrganiserEmptyTitle.tr,
-                      TrTokens.kitsOrganiserEmptyMsg.tr)
+                    context,
+                    Icons.style_outlined,
+                    TrTokens.kitsOrganiserEmptyTitle.tr,
+                    TrTokens.kitsOrganiserEmptyMsg.tr,
+                  )
                 else
                   for (final list in kits)
                     KitCard(list: list, onTap: () => _open(context, list)),
@@ -145,7 +155,11 @@ class PartListsPage extends StatelessWidget {
   }
 
   Widget _empty(
-      BuildContext context, IconData icon, String title, String body) {
+    BuildContext context,
+    IconData icon,
+    String title,
+    String body,
+  ) {
     final cs = Theme.of(context).colorScheme;
     return HoloCard(
       wash: true,
@@ -154,7 +168,9 @@ class PartListsPage extends StatelessWidget {
         children: [
           Icon(icon, size: 22, color: AppTheme.primaryText(cs)),
           const SizedBox(width: 12),
-          Expanded(child: HoloSubLabel(title: title, subtitle: body)),
+          Expanded(
+            child: HoloSubLabel(title: title, subtitle: body),
+          ),
         ],
       ),
     );
@@ -196,8 +212,9 @@ class KitCard extends StatelessWidget {
               decoration: ShapeDecoration(
                 color: tint.withValues(alpha: 0.12),
                 shape: ChamferBorder.tab(
-                    cut: 10,
-                    side: BorderSide(color: tint.withValues(alpha: 0.5))),
+                  cut: 10,
+                  side: BorderSide(color: tint.withValues(alpha: 0.5)),
+                ),
               ),
               child: Icon(list.kind.icon, size: 20, color: tint),
             ),
@@ -211,9 +228,10 @@ class KitCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: cs.onSurface),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: cs.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Row(

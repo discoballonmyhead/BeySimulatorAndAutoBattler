@@ -1,5 +1,5 @@
-import 'package:clasher_st/core/theme/app_theme.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/core/theme/app_theme.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/material.dart';
 
 /// Legal / Illegal / Unknown tag. Colours come from HoloTokens so they
@@ -21,12 +21,12 @@ class LegalityBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: ShapeDecoration(
-          color: color.withValues(alpha: 0.14), shape: AppTheme.bevelChip),
+        color: color.withValues(alpha: 0.14),
+        shape: AppTheme.bevelChip,
+      ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
+        style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );

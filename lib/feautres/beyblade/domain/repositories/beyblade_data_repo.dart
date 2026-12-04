@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 
 abstract class BeybladeDataRepo {
   //remote synchronizationdownnloads and sync:
@@ -49,7 +49,7 @@ abstract class BeybladeDataRepo {
   /// decks that use it follow). Returns what was saved.
   Future<Combo> updateCombo(Combo combo);
 
-//DECK AND DECKSLOTS
+  //DECK AND DECKSLOTS
 
   Future<List<Deck>> getAllDecks();
 
@@ -154,7 +154,9 @@ abstract class BeybladeDataRepo {
   /// key ("blades", "accessories", ...).
 
   Future<List<ProductContent>> getProductContentsForItem(
-      String partType, String partDataId);
+    String partType,
+    String partDataId,
+  );
 
   /// Dispatches to the right getXByDataId by partTypeKey. Returns null
 
@@ -163,7 +165,9 @@ abstract class BeybladeDataRepo {
   /// getAccessoryByDataId directly for that case.
 
   Future<BeybladePart?> getPartByTypeAndDataId(
-      String partTypeKey, String dataId);
+    String partTypeKey,
+    String dataId,
+  );
 
   /// Every part sharing the same "element" as [dataId] within
 
@@ -182,7 +186,9 @@ abstract class BeybladeDataRepo {
 
   /// Every stock combo the part [dataId] of sheet [partTypeKey] ("blades", "bits" ...) is in.
   Future<List<StockCombo>> getStockCombosForPart(
-      String partTypeKey, String dataId);
+    String partTypeKey,
+    String dataId,
+  );
 
   Future<List<Blader>> getAllBladers();
 

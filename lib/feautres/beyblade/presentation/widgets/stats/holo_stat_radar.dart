@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/material.dart';
 
 import 'stat_style.dart';
@@ -72,8 +72,10 @@ class HoloStatRadar extends StatefulWidget {
 
 class _HoloStatRadarState extends State<HoloStatRadar>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: widget.duration);
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
 
   static const _n = 6;
   List<double> _fromA = List.filled(_n, 0), _fromB = List.filled(_n, 0);
@@ -107,8 +109,11 @@ class _HoloStatRadarState extends State<HoloStatRadar>
   }
 
   void _start({required bool fromZero}) {
-    final reduce = WidgetsBinding.instance.platformDispatcher
-        .accessibilityFeatures.disableAnimations;
+    final reduce = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
     if (!widget.animate || reduce) {
       _c.value = 1;
     } else {
@@ -125,9 +130,9 @@ class _HoloStatRadarState extends State<HoloStatRadar>
   double get _progress => Curves.easeOutCubic.transform(_c.value);
 
   StatBlock get _a => switch (widget.pair) {
-        StatPairView.second => widget.stats.secondOnly,
-        _ => widget.stats.firstOnly,
-      };
+    StatPairView.second => widget.stats.secondOnly,
+    _ => widget.stats.firstOnly,
+  };
 
   bool get _showB => widget.pair == StatPairView.both && widget.stats.hasTwo;
 
@@ -138,8 +143,9 @@ class _HoloStatRadarState extends State<HoloStatRadar>
 
   double _maxOf() => widget.scale.maxFor([widget.stats]);
 
-  static List<double> _lerpList(List<double> a, List<double> b, double t) =>
-      [for (var i = 0; i < a.length; i++) a[i] + (b[i] - a[i]) * t];
+  static List<double> _lerpList(List<double> a, List<double> b, double t) => [
+    for (var i = 0; i < a.length; i++) a[i] + (b[i] - a[i]) * t,
+  ];
 
   String _semantics() =>
       widget.semanticsLabel ??
@@ -162,60 +168,66 @@ class _HoloStatRadarState extends State<HoloStatRadar>
     );
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
     // Canvas text doesn't inherit the theme: hand the painter the app's font.
-    final baseStyle = DefaultTextStyle.of(context)
-        .style
+    final baseStyle = DefaultTextStyle.of(context).style
         .merge(Theme.of(context).textTheme.labelSmall)
-        .copyWith(fontSize: 10, height: 1.1, letterSpacing: 0, decoration: TextDecoration.none);
+        .copyWith(
+          fontSize: 10,
+          height: 1.1,
+          letterSpacing: 0,
+          decoration: TextDecoration.none,
+        );
 
-    return LayoutBuilder(builder: (context, box) {
-      final w = box.hasBoundedWidth ? box.maxWidth : widget.maxSize;
-      final h = box.hasBoundedHeight ? box.maxHeight : w;
-      final side = math.min(math.min(w, h), widget.maxSize);
-      final compact = widget.compact || side < 200;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.hasBoundedWidth ? box.maxWidth : widget.maxSize;
+        final h = box.hasBoundedHeight ? box.maxHeight : w;
+        final side = math.min(math.min(w, h), widget.maxSize);
+        final compact = widget.compact || side < 200;
 
-      return Semantics(
-        label: _semantics(),
-        container: true,
-        image: true,
-        child: SizedBox.square(
-          dimension: side,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: widget.onAxisTap == null
-                ? null
-                : (d) {
-                    final k = _axisAt(d.localPosition, side);
-                    if (k != null) widget.onAxisTap!(k);
-                  },
-            child: AnimatedBuilder(
-              animation: _c,
-              builder: (context, _) {
-                final t = _c.value;
-                return CustomPaint(
-                  painter: _RadarPainter(
-                    t: t,
-                    a: _lerpList(_fromA, _toA, _progress),
-                    b: _lerpList(_fromB, _toB, _progress),
-                    showB: _showB,
-                    max: ui.lerpDouble(_fromMax, _toMax, _progress)!,
-                    stats: widget.stats,
-                    pair: widget.pair,
-                    compact: compact,
-                    tiny: side < 150,
-                    noLabels: side < 110,
-                    highlight: widget.highlight,
-                    palette: palette,
-                    textScale: textScale.toDouble(),
-                    textDirection: Directionality.of(context),
-                    baseStyle: baseStyle,
-                  ),
-                );
-              },
+        return Semantics(
+          label: _semantics(),
+          container: true,
+          image: true,
+          child: SizedBox.square(
+            dimension: side,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: widget.onAxisTap == null
+                  ? null
+                  : (d) {
+                      final k = _axisAt(d.localPosition, side);
+                      if (k != null) widget.onAxisTap!(k);
+                    },
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) {
+                  final t = _c.value;
+                  return CustomPaint(
+                    painter: _RadarPainter(
+                      t: t,
+                      a: _lerpList(_fromA, _toA, _progress),
+                      b: _lerpList(_fromB, _toB, _progress),
+                      showB: _showB,
+                      max: ui.lerpDouble(_fromMax, _toMax, _progress)!,
+                      stats: widget.stats,
+                      pair: widget.pair,
+                      compact: compact,
+                      tiny: side < 150,
+                      noLabels: side < 110,
+                      highlight: widget.highlight,
+                      palette: palette,
+                      textScale: textScale.toDouble(),
+                      textDirection: Directionality.of(context),
+                      baseStyle: baseStyle,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   StatKey? _axisAt(Offset p, double side) {
@@ -293,8 +305,9 @@ class _RadarPainter extends CustomPainter {
   }
 
   Offset _point(Offset c, double r, int i, double fraction) => Offset(
-      c.dx + math.cos(_angle(i)) * r * fraction,
-      c.dy + math.sin(_angle(i)) * r * fraction);
+    c.dx + math.cos(_angle(i)) * r * fraction,
+    c.dy + math.sin(_angle(i)) * r * fraction,
+  );
 
   Path _polygon(Offset c, double r, List<double> values) {
     final path = Path();
@@ -325,10 +338,10 @@ class _RadarPainter extends CustomPainter {
     final pad = noLabels
         ? side * 0.04
         : tiny
-            ? side * 0.16
-            : compact
-                ? side * 0.17
-                : math.max(34.0 * textScale, side * 0.2);
+        ? side * 0.16
+        : compact
+        ? side * 0.17
+        : math.max(34.0 * textScale, side * 0.2);
     final r = side / 2 - pad;
     if (r <= 4) return;
     final gridIn = Curves.easeOut.transform((t * 2.5).clamp(0.0, 1.0));
@@ -337,8 +350,9 @@ class _RadarPainter extends CustomPainter {
     const rings = [0.25, 0.5, 0.75, 1.0];
     for (var i = rings.length - 1; i >= 0; i--) {
       final band = Paint()
-        ..color = (i.isEven ? palette.band : palette.surface)
-            .withValues(alpha: (i.isEven ? 0.45 : 0.0) * gridIn);
+        ..color = (i.isEven ? palette.band : palette.surface).withValues(
+          alpha: (i.isEven ? 0.45 : 0.0) * gridIn,
+        );
       canvas.drawPath(_ring(c, r, rings[i]), band);
     }
     final ringPaint = Paint()
@@ -349,31 +363,41 @@ class _RadarPainter extends CustomPainter {
       canvas.drawPath(_ring(c, r, f), ringPaint);
     }
     canvas.drawPath(
-        _ring(c, r, 1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = compact ? 1.2 : 1.5
-          ..strokeJoin = StrokeJoin.miter
-          ..color = palette.outer.withValues(alpha: gridIn));
+      _ring(c, r, 1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = compact ? 1.2 : 1.5
+        ..strokeJoin = StrokeJoin.miter
+        ..color = palette.outer.withValues(alpha: gridIn),
+    );
     for (var i = 0; i < _n; i++) {
       final k = StatKey.values[i];
       final hl = highlight == k;
       canvas.drawLine(
-          c,
-          _point(c, r, i, 1),
-          Paint()
-            ..strokeWidth = hl ? 2 : 1
-            ..color = (hl ? palette.axis[k]! : palette.grid)
-                .withValues(alpha: (hl ? 1 : 0.6) * gridIn));
+        c,
+        _point(c, r, i, 1),
+        Paint()
+          ..strokeWidth = hl ? 2 : 1
+          ..color = (hl ? palette.axis[k]! : palette.grid).withValues(
+            alpha: (hl ? 1 : 0.6) * gridIn,
+          ),
+      );
     }
 
     // ── ring values (detailed only): along the top spoke ──
     if (!compact) {
       for (final f in rings) {
         final p = _point(c, r, 0, f);
-        _text(canvas, _fmt(max * f), p + const Offset(5, -1),
-            size: 9.5, weight: FontWeight.w600, color: palette.label,
-            alpha: 0.85 * gridIn, align: _Align.left);
+        _text(
+          canvas,
+          _fmt(max * f),
+          p + const Offset(5, -1),
+          size: 9.5,
+          weight: FontWeight.w600,
+          color: palette.label,
+          alpha: 0.85 * gridIn,
+          align: _Align.left,
+        );
       }
     }
 
@@ -382,27 +406,32 @@ class _RadarPainter extends CustomPainter {
     // ── second shape: end of battle / the other mode, dashed ──
     if (showB) {
       final pb = _polygon(c, r, b);
-      canvas.drawPath(pb, Paint()..color = palette.second.withValues(alpha: 0.10));
+      canvas.drawPath(
+        pb,
+        Paint()..color = palette.second.withValues(alpha: 0.10),
+      );
       _dashed(
-          canvas,
-          pb,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = compact ? 1.4 : 1.8
-            ..strokeJoin = StrokeJoin.miter
-            ..color = palette.second);
+        canvas,
+        pb,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = compact ? 1.4 : 1.8
+          ..strokeJoin = StrokeJoin.miter
+          ..color = palette.second,
+      );
     }
 
     // ── main shape ──
     final pa = _polygon(c, r, a);
     canvas.drawPath(pa, Paint()..shader = palette.fill.createShader(rect));
     canvas.drawPath(
-        pa,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = compact ? 1.6 : 2.2
-          ..strokeJoin = StrokeJoin.miter
-          ..color = palette.stroke);
+      pa,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = compact ? 1.6 : 2.2
+        ..strokeJoin = StrokeJoin.miter
+        ..color = palette.stroke,
+    );
 
     // ── vertices: chamfer squares in each stat's colour ──
     final vs = tiny ? 2.6 : (compact ? 3.2 : 4.2);
@@ -419,11 +448,12 @@ class _RadarPainter extends CustomPainter {
         ..close();
       canvas.drawPath(d, Paint()..color = palette.axis[k]!);
       canvas.drawPath(
-          d,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = palette.surface);
+        d,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = palette.surface,
+      );
     }
 
     // ── axis labels ──
@@ -442,21 +472,44 @@ class _RadarPainter extends CustomPainter {
       final value = stats[k];
       final valueText = _valueText(value);
       if (compact) {
-        _text(canvas, title, anchor + Offset(0, up ? -titleSize : -titleSize / 2),
-            size: titleSize, weight: FontWeight.w800,
-            color: hl ? palette.axis[k]! : palette.label, align: align,
-            spacing: 0.6, alpha: gridIn);
+        _text(
+          canvas,
+          title,
+          anchor + Offset(0, up ? -titleSize : -titleSize / 2),
+          size: titleSize,
+          weight: FontWeight.w800,
+          color: hl ? palette.axis[k]! : palette.label,
+          align: align,
+          spacing: 0.6,
+          alpha: gridIn,
+        );
       } else {
         final lineH = 13.0 * textScale;
         final top = up ? anchor.dy - lineH * 2 : anchor.dy - lineH;
-        _text(canvas, title, Offset(anchor.dx, top),
-            size: titleSize, weight: FontWeight.w800,
-            color: hl ? palette.axis[k]! : palette.label, align: align,
-            spacing: 0.8, alpha: gridIn, maxWidth: pad * 2.6);
-        _text(canvas, valueText, Offset(anchor.dx, top + lineH),
-            size: 12.5, weight: FontWeight.w800,
-            color: value.isProvided ? palette.value : palette.label,
-            align: align, tabular: true, alpha: gridIn, maxWidth: pad * 2.6);
+        _text(
+          canvas,
+          title,
+          Offset(anchor.dx, top),
+          size: titleSize,
+          weight: FontWeight.w800,
+          color: hl ? palette.axis[k]! : palette.label,
+          align: align,
+          spacing: 0.8,
+          alpha: gridIn,
+          maxWidth: pad * 2.6,
+        );
+        _text(
+          canvas,
+          valueText,
+          Offset(anchor.dx, top + lineH),
+          size: 12.5,
+          weight: FontWeight.w800,
+          color: value.isProvided ? palette.value : palette.label,
+          align: align,
+          tabular: true,
+          alpha: gridIn,
+          maxWidth: pad * 2.6,
+        );
       }
     }
   }
@@ -484,15 +537,19 @@ class _RadarPainter extends CustomPainter {
     }
   }
 
-  void _text(Canvas canvas, String s, Offset at,
-      {required double size,
-      required FontWeight weight,
-      required Color color,
-      _Align align = _Align.center,
-      double spacing = 0,
-      bool tabular = false,
-      double alpha = 1,
-      double? maxWidth}) {
+  void _text(
+    Canvas canvas,
+    String s,
+    Offset at, {
+    required double size,
+    required FontWeight weight,
+    required Color color,
+    _Align align = _Align.center,
+    double spacing = 0,
+    bool tabular = false,
+    double alpha = 1,
+    double? maxWidth,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: s,

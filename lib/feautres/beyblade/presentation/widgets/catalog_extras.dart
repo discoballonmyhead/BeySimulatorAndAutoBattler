@@ -1,12 +1,12 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/contributions/contributions_routes.dart';
-import 'package:clasher_st/features/contributions/domain/entities.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/contributions/contributions_routes.dart';
+import 'package:beyblade_simulator/features/contributions/domain/entities.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -31,16 +31,22 @@ Uri model3dViewerUri(String url, {String? title, TargetPlatform? platform}) {
   return Uri.parse(url);
 }
 
-Future<void> open3dModel(BuildContext context, String url,
-    {String? title}) async {
+Future<void> open3dModel(
+  BuildContext context,
+  String url, {
+  String? title,
+}) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
-    final ok = await launchUrl(model3dViewerUri(url, title: title),
-        mode: LaunchMode.externalApplication);
+    final ok = await launchUrl(
+      model3dViewerUri(url, title: title),
+      mode: LaunchMode.externalApplication,
+    );
     if (!ok) throw StateError('no app');
   } catch (_) {
     messenger?.showSnackBar(
-        const SnackBar(content: Text('Could not open the 3D model.')));
+      const SnackBar(content: Text('Could not open the 3D model.')),
+    );
   }
 }
 
@@ -117,8 +123,13 @@ class _ComboStatsButtonState extends State<_ComboStatsButton> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (bey == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Some of this combo\'s parts aren\'t in the catalog on this device yet.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Some of this combo\'s parts aren\'t in the catalog on this device yet.',
+          ),
+        ),
+      );
       return;
     }
     await showComboStats(context, bey, title: widget.combo.name);
@@ -126,13 +137,13 @@ class _ComboStatsButtonState extends State<_ComboStatsButton> {
 
   @override
   Widget build(BuildContext context) => HoloActionButton(
-        label: 'Stats',
-        icon: Icons.radar,
-        variant: HoloButtonVariant.tonal,
-        dense: true,
-        isLoading: _busy,
-        onPressed: _busy ? null : _open,
-      );
+    label: 'Stats',
+    icon: Icons.radar,
+    variant: HoloButtonVariant.tonal,
+    dense: true,
+    isLoading: _busy,
+    onPressed: _busy ? null : _open,
+  );
 }
 
 // ── BLADERS ──────────────────────────────────────────────────────────────────
@@ -153,7 +164,9 @@ class BladersSection extends StatelessWidget {
       children: [
         HoloSectionLabel(
           title: 'Used in the show by',
-          subtitle: bladers.length == 1 ? '1 blader' : '${bladers.length} bladers',
+          subtitle: bladers.length == 1
+              ? '1 blader'
+              : '${bladers.length} bladers',
           index: index,
         ),
         SizedBox(height: rc.sm),
@@ -187,10 +200,15 @@ class BladerChip extends StatelessWidget {
           children: [
             ClipOval(
               child: PartImageThumb(
-                imageUrl: preferredImageSource(
-                        blader.minifiedImageUrl, blader.imageUrl) ??
-                    preferredImageSource(blader.minifiedFullBodyImageUrl,
-                        blader.fullBodyImageUrl),
+                imageUrl:
+                    preferredImageSource(
+                      blader.minifiedImageUrl,
+                      blader.imageUrl,
+                    ) ??
+                    preferredImageSource(
+                      blader.minifiedFullBodyImageUrl,
+                      blader.fullBodyImageUrl,
+                    ),
                 size: size,
               ),
             ),
@@ -217,19 +235,29 @@ Future<void> showBladerSheet(BuildContext context, Blader blader) =>
       builder: (context) {
         final tt = Theme.of(context).textTheme;
         final cs = Theme.of(context).colorScheme;
-        final full = preferredImageSource(
-                blader.minifiedFullBodyImageUrl, blader.fullBodyImageUrl,
-                compact: false) ??
-            preferredImageSource(blader.minifiedImageUrl, blader.imageUrl,
-                compact: false);
+        final full =
+            preferredImageSource(
+              blader.minifiedFullBodyImageUrl,
+              blader.fullBodyImageUrl,
+              compact: false,
+            ) ??
+            preferredImageSource(
+              blader.minifiedImageUrl,
+              blader.imageUrl,
+              compact: false,
+            );
         final target = ContributionTarget(
-            type: 'bladers', id: blader.bladerId, name: blader.name);
+          type: 'bladers',
+          id: blader.bladerId,
+          name: blader.name,
+        );
         // Captured now: the sheet's own context goes away once it closes.
         final router = GoRouter.of(context);
         void contribute() {
           Navigator.of(context).pop();
           router.push(ContributionsRoutes.contribute, extra: target);
         }
+
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -246,16 +274,19 @@ Future<void> showBladerSheet(BuildContext context, Blader blader) =>
                 Text(blader.name, style: tt.titleLarge),
                 if (blader.description != null) ...[
                   const SizedBox(height: 6),
-                  Text(blader.description!,
-                      textAlign: TextAlign.center,
-                      style: tt.bodyMedium
-                          ?.copyWith(color: cs.onSurfaceVariant)),
+                  Text(
+                    blader.description!,
+                    textAlign: TextAlign.center,
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
                 ],
                 if (blader.credits != null) ...[
                   const SizedBox(height: 8),
-                  Text('Credits: ${blader.credits}',
-                      textAlign: TextAlign.center,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  Text(
+                    'Credits: ${blader.credits}',
+                    textAlign: TextAlign.center,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
                 ],
                 const SizedBox(height: 14),
                 // The two kinds of blader picture: the portrait (avatar)
@@ -267,16 +298,20 @@ Future<void> showBladerSheet(BuildContext context, Blader blader) =>
                   children: [
                     OutlinedButton.icon(
                       icon: const Icon(Icons.face_outlined, size: 18),
-                      label: Text(blader.imageUrl == null
-                          ? 'Add a portrait'
-                          : 'Better portrait'),
+                      label: Text(
+                        blader.imageUrl == null
+                            ? 'Add a portrait'
+                            : 'Better portrait',
+                      ),
                       onPressed: contribute,
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.accessibility_new, size: 18),
-                      label: Text(blader.fullBodyImageUrl == null
-                          ? 'Add a full-body picture'
-                          : 'Better full-body picture'),
+                      label: Text(
+                        blader.fullBodyImageUrl == null
+                            ? 'Add a full-body picture'
+                            : 'Better full-body picture',
+                      ),
                       onPressed: contribute,
                     ),
                   ],

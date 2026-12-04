@@ -1,23 +1,23 @@
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/router/route_kit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_list_editcubit/part_list_edit_cubit.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/bey_builder_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/beyblade_home.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/combo_decks_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/detail_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/part_list_edit_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/part_lists_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/part_search_page.dart';
-import 'package:clasher_st/features/beyblade_tcg/presentation/tcg_cards_page.dart';
-import 'package:clasher_st/features/user_collection/presentation/cubit/build_readiness_cubit/build_readiness_cubit.dart';
-import 'package:clasher_st/features/user_collection/presentation/pages/build_readiness_page.dart';
-import 'package:clasher_st/features/user_collection/presentation/pages/quick_add_page.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/router/route_kit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_list_editcubit/part_list_edit_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/bey_builder_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/beyblade_home.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/combo_decks_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/detail_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/part_list_edit_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/part_lists_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/part_search_page.dart';
+import 'package:beyblade_simulator/features/beyblade_tcg/presentation/tcg_cards_page.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/cubit/build_readiness_cubit/build_readiness_cubit.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/pages/build_readiness_page.dart';
+import 'package:beyblade_simulator/features/user_collection/presentation/pages/quick_add_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:clasher_st/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
 
 class BeybladeRoutes {
   BeybladeRoutes._();
@@ -51,114 +51,112 @@ class BeybladeRoutes {
   static const String tcg = '/beyblade/tcg';
 
   static List<RouteBase> get routes => [
+    GoRoute(
+      path: builder,
+      name: builderName,
+      // extra: a BeybladeLoadout to start from (a stock combo's
+      // "Open in builder"); nothing = an empty build.
+      builder: (_, state) => BeyBuilderPage(
+        initialLoadout: state.extra is BeybladeLoadout
+            ? state.extra as BeybladeLoadout
+            : null,
+      ),
+    ),
+    GoRoute(
+      path: assets,
+      name: assetsName,
+      builder: (_, __) => const BeybladeHomePage(), //done
+    ),
+    GoRoute(path: search, builder: (_, __) => const PartSearchPage()), //done
+    GoRoute(
+      path: combosDecks,
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider<CombosPageCubit>(
+            create: (_) => sl<CombosPageCubit>()..load(),
+          ),
+          BlocProvider<DecksPageCubit>(
+            create: (_) => sl<DecksPageCubit>()..load(),
+          ),
+        ],
+        child: const CombosDecksPage(), //done partially TODO CHECK AGAIn
+      ),
+    ),
+    GoRoute(
+      path: detail,
+      builder: (context, state) => state.extra is DetailSubject
+          ? DetailPage(subject: state.extra as DetailSubject)
+          : const LinkProblemPage(),
+    ),
+    GoRoute(
+      path: inventory,
+      builder: (_, __) => const UserCollectionPage(), //done
+    ),
+    GoRoute(
+      path: collectionAdd,
+      builder: (_, __) => const QuickAddPage(), //done
+    ),
+    GoRoute(
+      path: buildCheck,
+      builder: (_, __) => MultiBlocProvider(
+        providers: [
+          BlocProvider<InventoryCubit>.value(value: sl<InventoryCubit>()),
+          BlocProvider<WishlistCubit>.value(value: sl<WishlistCubit>()),
+          BlocProvider(create: (_) => sl<BuildReadinessCubit>()),
+        ],
+        child: const BuildReadinessPage(),
+      ),
+    ),
+    GoRoute(path: wishlist, builder: (_, __) => const WishlistPage()),
+    GoRoute(
+      path: partLists,
+      builder: (_, __) => BlocProvider(
+        create: (_) => sl<PartListsCubit>()..load(),
+        child: const PartListsPage(),
+      ),
+      routes: [
+        // 'new' must come before ':id'.
         GoRoute(
-          path: builder,
-          name: builderName,
-          // extra: a BeybladeLoadout to start from (a stock combo's
-          // "Open in builder"); nothing = an empty build.
-          builder: (_, state) => BeyBuilderPage(
-            initialLoadout: state.extra is BeybladeLoadout
-                ? state.extra as BeybladeLoadout
-                : null,
+          path: 'new',
+          builder: (_, state) => BlocProvider(
+            create: (_) => sl<PartListEditCubit>()
+              ..open(
+                null,
+                kind: PartListKind.fromJson(state.uri.queryParameters['kind']),
+              ),
+            child: const PartListEditPage(), //done
           ),
         ),
         GoRoute(
-          path: assets,
-          name: assetsName,
-          builder: (_, __) => const BeybladeHomePage(), //done
-        ),
-        GoRoute(
-          path: search,
-          builder: (_, __) => const PartSearchPage(),
-        ), //done
-        GoRoute(
-          path: combosDecks,
-          builder: (context, state) => MultiBlocProvider(
-            providers: [
-              BlocProvider<CombosPageCubit>(
-                create: (_) => sl<CombosPageCubit>()..load(),
-              ),
-              BlocProvider<DecksPageCubit>(
-                create: (_) => sl<DecksPageCubit>()..load(),
-              ),
-            ],
-            child: const CombosDecksPage(), //done partially TODO CHECK AGAIn
+          path: ':id',
+          builder: (_, state) => BlocProvider(
+            create: (_) =>
+                sl<PartListEditCubit>()..open(state.pathParameters['id']),
+            child: const PartListEditPage(), //done
           ),
         ),
-        GoRoute(
-          path: detail,
-          builder: (context, state) => state.extra is DetailSubject
-              ? DetailPage(subject: state.extra as DetailSubject)
-              : const LinkProblemPage(),
-        ),
-        GoRoute(
-          path: inventory,
-          builder: (_, __) => const UserCollectionPage(), //done
-        ),
-        GoRoute(
-          path: collectionAdd,
-          builder: (_, __) => const QuickAddPage(), //done
-        ),
-        GoRoute(
-          path: buildCheck,
-          builder: (_, __) => MultiBlocProvider(
-            providers: [
-              BlocProvider<InventoryCubit>.value(value: sl<InventoryCubit>()),
-              BlocProvider<WishlistCubit>.value(value: sl<WishlistCubit>()),
-              BlocProvider(create: (_) => sl<BuildReadinessCubit>()),
-            ],
-            child: const BuildReadinessPage(),
-          ),
-        ),
-        GoRoute(path: wishlist, builder: (_, __) => const WishlistPage()),
-        GoRoute(
-          path: partLists,
-          builder: (_, __) => BlocProvider(
-            create: (_) => sl<PartListsCubit>()..load(),
-            child: const PartListsPage(),
-          ),
-          routes: [
-            // 'new' must come before ':id'.
-            GoRoute(
-              path: 'new',
-              builder: (_, state) => BlocProvider(
-                create: (_) => sl<PartListEditCubit>()
-                  ..open(null,
-                      kind: PartListKind.fromJson(
-                          state.uri.queryParameters['kind'])),
-                child: const PartListEditPage(), //done
-              ),
-            ),
-            GoRoute(
-              path: ':id',
-              builder: (_, state) => BlocProvider(
-                create: (_) =>
-                    sl<PartListEditCubit>()..open(state.pathParameters['id']),
-                child: const PartListEditPage(), //done
-              ),
-            ),
-          ],
-        ),
+      ],
+    ),
 
-        GoRoute(path: tcg, builder: (_, __) => const TcgCardsPage()),
-        GoRoute(
-          path: analytics,
-          builder: (_, __) => const CollectionAnalyticsPage(),
-        ),
-        GoRoute(
-          path: lent,
-          builder: (_, __) => const LendBorrowRecordsPage(lending: true),
-        ),
-        GoRoute(
-          path: borrowed,
-          builder: (_, __) => const LendBorrowRecordsPage(lending: false),
-        ),
-        GoRoute(
-          path: backup,
-          builder: (_, __) => BlocProvider(
-            create: (_) => sl<BackupCubit>(),
-            child: const BackupPage(),
-          ),
-        ),
-      ];
+    GoRoute(path: tcg, builder: (_, __) => const TcgCardsPage()),
+    GoRoute(
+      path: analytics,
+      builder: (_, __) => const CollectionAnalyticsPage(),
+    ),
+    GoRoute(
+      path: lent,
+      builder: (_, __) => const LendBorrowRecordsPage(lending: true),
+    ),
+    GoRoute(
+      path: borrowed,
+      builder: (_, __) => const LendBorrowRecordsPage(lending: false),
+    ),
+    GoRoute(
+      path: backup,
+      builder: (_, __) => BlocProvider(
+        create: (_) => sl<BackupCubit>(),
+        child: const BackupPage(),
+      ),
+    ),
+  ];
 }

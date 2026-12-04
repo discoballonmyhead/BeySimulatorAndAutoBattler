@@ -1,5 +1,5 @@
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/material.dart';
 
 // =============================================================================
@@ -32,13 +32,13 @@ class StatStyle {
   }
 
   static IconData icon(StatKey key) => switch (key) {
-        StatKey.attack => Icons.flash_on_outlined,
-        StatKey.defense => Icons.shield_outlined,
-        StatKey.stamina => Icons.all_inclusive,
-        StatKey.height => Icons.height,
-        StatKey.dash => Icons.speed,
-        StatKey.burstResistance => Icons.lock_outline,
-      };
+    StatKey.attack => Icons.flash_on_outlined,
+    StatKey.defense => Icons.shield_outlined,
+    StatKey.stamina => Icons.all_inclusive,
+    StatKey.height => Icons.height,
+    StatKey.dash => Icons.speed,
+    StatKey.burstResistance => Icons.lock_outline,
+  };
 
   /// The polygon's fill: the brand gradient, faded so the grid shows through.
   static Gradient fill(BuildContext context, {double opacity = 0.32}) {
@@ -52,10 +52,12 @@ class StatStyle {
       );
     }
     final p = Theme.of(context).colorScheme.primary;
-    return LinearGradient(colors: [
-      p.withValues(alpha: opacity),
-      p.withValues(alpha: opacity * 0.6),
-    ]);
+    return LinearGradient(
+      colors: [
+        p.withValues(alpha: opacity),
+        p.withValues(alpha: opacity * 0.6),
+      ],
+    );
   }
 
   /// The polygon's outline.
@@ -66,9 +68,8 @@ class StatStyle {
       Theme.of(context).colorScheme.secondary;
 
   /// Name of the two numbers of a two-number stat, for legends and toggles.
-  static (String, String) pairNames(StatBlock stats) => stats.hasDualMode
-      ? ('Mode 1', 'Mode 2')
-      : ('Start', 'End');
+  static (String, String) pairNames(StatBlock stats) =>
+      stats.hasDualMode ? ('Mode 1', 'Mode 2') : ('Start', 'End');
 }
 
 /// What a graph's outer ring is worth.
@@ -90,10 +91,10 @@ sealed class StatScale {
     final step = v <= 20
         ? 5.0
         : v <= 100
-            ? 10.0
-            : v <= 200
-                ? 20.0
-                : 50.0;
+        ? 10.0
+        : v <= 200
+        ? 20.0
+        : 50.0;
     return (v / step).ceil() * step;
   }
 }

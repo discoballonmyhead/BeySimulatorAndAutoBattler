@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/responsive/responsive_extras.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/features/beyblade/b_routes/beyblade_routes.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_search_cubit/part_search_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/detail_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_list_tile.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/responsive/responsive_extras.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/features/beyblade/b_routes/beyblade_routes.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_state.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_search_cubit/part_search_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/detail_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -55,8 +55,9 @@ class PartSearchPage extends StatelessWidget {
               isError: true,
               text: 'Failed to load the parts database.',
               action: OutlinedButton(
-                style:
-                    OutlinedButton.styleFrom(minimumSize: const Size(180, 46)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(180, 46),
+                ),
                 onPressed: () =>
                     context.read<BeybladeSyncCubit>().loadBundledMetadata(),
                 child: Text(TrTokens.retryTxt.tr),
@@ -66,7 +67,11 @@ class PartSearchPage extends StatelessWidget {
 
           return Padding(
             padding: EdgeInsets.fromLTRB(
-                rc.horizontalPadding, rc.md, rc.horizontalPadding, rc.md),
+              rc.horizontalPadding,
+              rc.md,
+              rc.horizontalPadding,
+              rc.md,
+            ),
             child: Column(
               children: [
                 const _SearchField(),
@@ -154,19 +159,22 @@ class _SearchResults extends StatelessWidget {
           onRefresh: () => context.read<PartSearchCubit>().refresh(),
           child: switch (state) {
             PartSearchEmpty() => const _SearchMessage(
-                icon: Icons.search,
-                text: 'Type to search parts',
-              ),
+              icon: Icons.search,
+              text: 'Type to search parts',
+            ),
             PartSearchLoading() => const _SearchMessage(loading: true),
             PartSearchError(:final message) => _SearchMessage(
-                icon: Icons.error_outline,
-                isError: true,
-                text: 'Error: $message',
-              ),
-            PartSearchResults(:final results) => results.isEmpty
-                ? const _SearchMessage(
-                    icon: Icons.search_off, text: 'No matches')
-                : _ResultsBody(results: results),
+              icon: Icons.error_outline,
+              isError: true,
+              text: 'Error: $message',
+            ),
+            PartSearchResults(:final results) =>
+              results.isEmpty
+                  ? const _SearchMessage(
+                      icon: Icons.search_off,
+                      text: 'No matches',
+                    )
+                  : _ResultsBody(results: results),
           },
         );
       },
@@ -210,7 +218,11 @@ class _ResultsBody extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-          rc.horizontalPadding, rc.xs, rc.horizontalPadding, rc.xxl),
+        rc.horizontalPadding,
+        rc.xs,
+        rc.horizontalPadding,
+        rc.xxl,
+      ),
       children: [
         AdaptiveGrid(
           minTileWidth: 210,
@@ -255,15 +267,19 @@ class _PartResultCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Text(part.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                part.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 2),
-              Text('${part.code} · ${part.mass}g',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              Text(
+                '${part.code} · ${part.mass}g',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
               const SizedBox(height: 8),
               LegalityBadge(legality: part.legality),
             ],
@@ -311,24 +327,24 @@ class _SearchMessage extends StatelessWidget {
                     if (loading)
                       const BeybladeSpinner()
                     else if (icon != null)
-                      Icon(icon,
-                          size: 40,
-                          color: isError
-                              ? cs.error
-                              : cs.onSurfaceVariant.withValues(alpha: 0.55)),
+                      Icon(
+                        icon,
+                        size: 40,
+                        color: isError
+                            ? cs.error
+                            : cs.onSurfaceVariant.withValues(alpha: 0.55),
+                      ),
                     if (text != null) ...[
                       SizedBox(height: rc.sm),
                       Text(
                         text!,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                            color: isError ? cs.error : cs.onSurfaceVariant),
+                          color: isError ? cs.error : cs.onSurfaceVariant,
+                        ),
                       ),
                     ],
-                    if (action != null) ...[
-                      SizedBox(height: rc.md),
-                      action!,
-                    ],
+                    if (action != null) ...[SizedBox(height: rc.md), action!],
                   ],
                 ),
               ),

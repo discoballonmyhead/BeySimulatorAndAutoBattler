@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 
 /// Which shape the top of the build takes — the "+" icon next to the
@@ -84,37 +84,36 @@ class BeyBuilderState extends Equatable {
     bool? resolving,
     Beyblade? resolved,
     bool clearResolved = false,
-  }) =>
-      BeyBuilderState(
-        bladeMode: bladeMode,
-        coreMode: coreMode,
-        selectedBlade:
-            clearBlade ? null : (selectedBlade ?? this.selectedBlade),
-        selectedRatchet:
-            clearRatchet ? null : (selectedRatchet ?? this.selectedRatchet),
-        selectedBit: clearBit ? null : (selectedBit ?? this.selectedBit),
-        selectedLockChip: selectedLockChip ?? this.selectedLockChip,
-        selectedOverBlade: selectedOverBlade ?? this.selectedOverBlade,
-        selectedMetalBlade: selectedMetalBlade ?? this.selectedMetalBlade,
-        selectedMainBlade: selectedMainBlade ?? this.selectedMainBlade,
-        selectedAssistBlade: selectedAssistBlade ?? this.selectedAssistBlade,
-        resolving: resolving ?? this.resolving,
-        resolved: clearResolved ? null : (resolved ?? this.resolved),
-      );
+  }) => BeyBuilderState(
+    bladeMode: bladeMode,
+    coreMode: coreMode,
+    selectedBlade: clearBlade ? null : (selectedBlade ?? this.selectedBlade),
+    selectedRatchet: clearRatchet
+        ? null
+        : (selectedRatchet ?? this.selectedRatchet),
+    selectedBit: clearBit ? null : (selectedBit ?? this.selectedBit),
+    selectedLockChip: selectedLockChip ?? this.selectedLockChip,
+    selectedOverBlade: selectedOverBlade ?? this.selectedOverBlade,
+    selectedMetalBlade: selectedMetalBlade ?? this.selectedMetalBlade,
+    selectedMainBlade: selectedMainBlade ?? this.selectedMainBlade,
+    selectedAssistBlade: selectedAssistBlade ?? this.selectedAssistBlade,
+    resolving: resolving ?? this.resolving,
+    resolved: clearResolved ? null : (resolved ?? this.resolved),
+  );
 
   @override
   List<Object?> get props => [
-        bladeMode,
-        coreMode,
-        selectedBlade,
-        selectedRatchet,
-        selectedBit,
-        selectedLockChip,
-        selectedOverBlade,
-        selectedMetalBlade,
-        selectedMainBlade,
-        selectedAssistBlade,
-        resolving,
-        resolved,
-      ];
+    bladeMode,
+    coreMode,
+    selectedBlade,
+    selectedRatchet,
+    selectedBit,
+    selectedLockChip,
+    selectedOverBlade,
+    selectedMetalBlade,
+    selectedMainBlade,
+    selectedAssistBlade,
+    resolving,
+    resolved,
+  ];
 }

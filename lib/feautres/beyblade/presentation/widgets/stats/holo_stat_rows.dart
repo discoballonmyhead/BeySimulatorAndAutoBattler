@@ -1,6 +1,6 @@
-import 'package:clasher_st/core/widgets/app_info_chip.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/core/widgets/app_info_chip.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/material.dart';
 
 import 'stat_style.dart';
@@ -165,23 +165,29 @@ class HoloStatRow extends StatelessWidget {
     );
 
     return Semantics(
-      label: '${statKey.label}: ${value.format(blank: '0')}'
+      label:
+          '${statKey.label}: ${value.format(blank: '0')}'
           '${value.explanation == null ? '' : '. ${value.explanation}'}',
       excludeSemantics: true,
       button: onTap != null,
       child: onTap == null
           ? row
-          : InkWell(onTap: onTap, borderRadius: BorderRadius.circular(6), child: row),
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(6),
+              child: row,
+            ),
     );
   }
 }
 
 class _TrackPainter extends CustomPainter {
-  _TrackPainter(
-      {required this.first,
-      required this.second,
-      required this.color,
-      required this.track});
+  _TrackPainter({
+    required this.first,
+    required this.second,
+    required this.color,
+    required this.track,
+  });
 
   final double first;
   final double? second;
@@ -205,25 +211,34 @@ class _TrackPainter extends CustomPainter {
     if (s != null && s > first) {
       // the way to the second number: outlined
       canvas.drawPath(
-          _bar(size, s),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = color.withValues(alpha: 0.9));
-      canvas.drawPath(_bar(size, s), Paint()..color = color.withValues(alpha: 0.18));
+        _bar(size, s),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = color.withValues(alpha: 0.9),
+      );
+      canvas.drawPath(
+        _bar(size, s),
+        Paint()..color = color.withValues(alpha: 0.18),
+      );
     }
     canvas.drawPath(_bar(size, first), Paint()..color = color);
     if (s != null && s < first) {
       // the second number is lower: a notch where it lands
       final x = size.width * s;
-      canvas.drawRect(Rect.fromLTWH(x - 1, -1, 2, size.height + 2),
-          Paint()..color = track.withValues(alpha: 0.95));
+      canvas.drawRect(
+        Rect.fromLTWH(x - 1, -1, 2, size.height + 2),
+        Paint()..color = track.withValues(alpha: 0.95),
+      );
     }
   }
 
   @override
   bool shouldRepaint(_TrackPainter o) =>
-      o.first != first || o.second != second || o.color != color || o.track != track;
+      o.first != first ||
+      o.second != second ||
+      o.color != color ||
+      o.track != track;
 }
 
 /// "Changes mid-battle" / "Two modes" pills for a part or combo with
@@ -238,17 +253,24 @@ class HoloStatModeBadges extends StatelessWidget {
     if (!stats.hasTwo) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
     final tokens = HoloTokens.of(context);
-    Widget pill(String label, IconData icon, Color color, String title, String details) =>
-        InkWell(
-          onTap: () => InfoChip.showInfo<void>(
-            context,
-            title: title,
-            icon: icon,
-            builder: (context) => Text(details,
-                style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurface)),
-          ),
-          child: HoloPill(label: label, color: color, icon: icon),
-        );
+    Widget pill(
+      String label,
+      IconData icon,
+      Color color,
+      String title,
+      String details,
+    ) => InkWell(
+      onTap: () => InfoChip.showInfo<void>(
+        context,
+        title: title,
+        icon: icon,
+        builder: (context) => Text(
+          details,
+          style: TextStyle(fontSize: 13.5, height: 1.4, color: cs.onSurface),
+        ),
+      ),
+      child: HoloPill(label: label, color: color, icon: icon),
+    );
     return Wrap(
       spacing: 6,
       runSpacing: 6,

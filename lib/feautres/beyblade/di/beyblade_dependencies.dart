@@ -1,29 +1,29 @@
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/security/app_env.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_cat_remdsrc.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_extras_ldsrc.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_ldsrc.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/combo_decks_remote.dart';
-import 'package:clasher_st/features/beyblade/data/repositories/bey_data_repo_impl.dart';
-import 'package:clasher_st/features/beyblade/data/repositories/combo_decks_repo_impl.dart';
-import 'package:clasher_st/features/beyblade/domain/engines/beyblade_stats_calculator.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/beyblade/parts_list.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/bey_builder_cubit/bey_builder_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/combo_cubit/combo_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/deck_cubit/deck_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/deck_slot_cubit/beyblade_deck_slots_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_list_editcubit/part_list_edit_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/part_search_cubit/part_search_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/part_lists/beyblade_part_catalog.dart';
-import 'package:clasher_st/features/beyblade/utils/catalog_randomizer.dart';
-import 'package:clasher_st/features/beyblade_tcg/beyblade_tcg.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/security/app_env.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_cat_remdsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_extras_ldsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_ldsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/combo_decks_remote.dart';
+import 'package:beyblade_simulator/features/beyblade/data/repositories/bey_data_repo_impl.dart';
+import 'package:beyblade_simulator/features/beyblade/data/repositories/combo_decks_repo_impl.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/engines/beyblade_stats_calculator.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/bey_builder_cubit/bey_builder_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/beyblade_sync_cubit/beyblade_sync_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/combo_cubit/combo_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/deck_cubit/deck_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/deck_slot_cubit/beyblade_deck_slots_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_list_editcubit/part_list_edit_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/part_search_cubit/part_search_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/part_lists/beyblade_part_catalog.dart';
+import 'package:beyblade_simulator/features/beyblade/utils/catalog_randomizer.dart';
+import 'package:beyblade_simulator/features/beyblade_tcg/beyblade_tcg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class BeybladeDependencies {
@@ -53,7 +53,8 @@ class BeybladeDependencies {
       () => CombosDecksRepositoryImpl(remote: sl(), local: sl(), data: sl()),
     );
     sl.registerLazySingleton(
-        () => PartListsRepository(Supabase.instance.client));
+      () => PartListsRepository(Supabase.instance.client),
+    );
 
     // The parts picker for tournament kits. resolvePartCatalog() reads it.
     sl.registerLazySingleton<PartCatalog>(() => BeybladePartCatalog(sl()));
@@ -99,14 +100,10 @@ class BeybladeDependencies {
     sl.registerLazySingleton<GetPartDetailsUseCase>(
       () => GetPartDetailsUseCase(sl()),
     );
-    sl.registerLazySingleton<GetBladersUseCase>(
-      () => GetBladersUseCase(sl()),
-    );
+    sl.registerLazySingleton<GetBladersUseCase>(() => GetBladersUseCase(sl()));
     // Random builds from the catalog. Holds no part data itself (each
     // screen opens its own session), so it never serves a stale catalog.
-    sl.registerLazySingleton<CatalogRandomizer>(
-      () => CatalogRandomizer(sl()),
-    );
+    sl.registerLazySingleton<CatalogRandomizer>(() => CatalogRandomizer(sl()));
 
     // ── Asset download (services come from core DI) ──
     sl.registerLazySingleton<DownloadGenerationAssetsUseCase>(

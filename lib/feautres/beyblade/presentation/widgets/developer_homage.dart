@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:clasher_st/features/beyblade/presentation/widgets/ad_slot_placeholder.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/ad_slot_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -103,10 +103,7 @@ class _DeveloperHomageState extends State<DeveloperHomage> {
     if (uri == null) return;
 
     try {
-      await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       // No external application available.
     }
@@ -131,9 +128,7 @@ class _DeveloperHomageState extends State<DeveloperHomage> {
     return SizedBox(
       height: widget.height,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          widget.borderRadius,
-        ),
+        borderRadius: BorderRadius.circular(widget.borderRadius),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: widget.backgroundColor ?? cs.surfaceContainerHighest,
@@ -160,28 +155,23 @@ class _DeveloperHomageState extends State<DeveloperHomage> {
                   right: 0,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      widget.entries.length,
-                      (index) {
-                        final selected = index == _currentIndex;
+                    children: List.generate(widget.entries.length, (index) {
+                      final selected = index == _currentIndex;
 
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 3,
-                          ),
-                          height: 5,
-                          width: selected ? 20 : 5,
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? widget.entries[_currentIndex].accentColor
-                                : cs.onSurface.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        );
-                      },
-                    ),
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        height: 5,
+                        width: selected ? 20 : 5,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? widget.entries[_currentIndex].accentColor
+                              : cs.onSurface.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      );
+                    }),
                   ),
                 ),
             ],
@@ -193,10 +183,7 @@ class _DeveloperHomageState extends State<DeveloperHomage> {
 }
 
 class _DeveloperHomageSlide extends StatelessWidget {
-  const _DeveloperHomageSlide({
-    required this.entry,
-    required this.onTap,
-  });
+  const _DeveloperHomageSlide({required this.entry, required this.onTap});
 
   final DeveloperHomageEntry entry;
   final VoidCallback onTap;
@@ -244,8 +231,11 @@ class _DeveloperHomageSlide extends StatelessWidget {
                       return Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.broken_image,
-                              color: entry.accentColor, size: 28),
+                          Icon(
+                            Icons.broken_image,
+                            color: entry.accentColor,
+                            size: 28,
+                          ),
                           const SizedBox(height: 6),
                           Text(
                             'Missing:\n${entry.image.split('/').last}',
@@ -348,10 +338,7 @@ class _DeveloperHomageSlide extends StatelessWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              child: Container(
-                width: 3,
-                color: entry.accentColor,
-              ),
+              child: Container(width: 3, color: entry.accentColor),
             ),
           ],
         ),

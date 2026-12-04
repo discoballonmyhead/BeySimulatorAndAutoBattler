@@ -2,20 +2,22 @@ import 'dart:developer' as dev;
 import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
-import 'package:clasher_st/core/errors/exceptions.dart';
-import 'package:clasher_st/core/services/asset_download_servoce/asset_download_service.dart';
-import 'package:clasher_st/core/services/inflight_download_service/inflight_download_service.dart';
-import 'package:clasher_st/features/beyblade/domain/engines/beyblade_stats_calculator.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_state.dart';
+import 'package:beyblade_simulator/core/errors/exceptions.dart';
+import 'package:beyblade_simulator/core/services/asset_download_servoce/asset_download_service.dart';
+import 'package:beyblade_simulator/core/services/inflight_download_service/inflight_download_service.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/engines/beyblade_stats_calculator.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/asset_download_cubit/asset_download_state.dart';
 import 'package:path_provider/path_provider.dart';
 
 // ── RESOLVE BEYBLADE ─────────────────────────────────────────────
 
 class ResolveBeybladeUseCase {
-  const ResolveBeybladeUseCase(this._repository,
-      [this._calculator = const BeybladeStatsCalculator()]);
+  const ResolveBeybladeUseCase(
+    this._repository, [
+    this._calculator = const BeybladeStatsCalculator(),
+  ]);
 
   final BeybladeDataRepo _repository;
 
@@ -73,23 +75,29 @@ class ResolveBeybladeUseCase {
     if (core == null) return null;
 
     return SeparatedAssembly(
-        lockChip: lockChip, core: core, assistBlade: assistBlade);
+      lockChip: lockChip,
+      core: core,
+      assistBlade: assistBlade,
+    );
   }
 
   Future<BladeCore?> _resolveCore(BeybladeLoadout loadout) async {
     if (loadout.mainBladeDataId != null) {
-      final mainBlade =
-          await _repository.getMainBladeByDataId(loadout.mainBladeDataId!);
+      final mainBlade = await _repository.getMainBladeByDataId(
+        loadout.mainBladeDataId!,
+      );
 
       return mainBlade == null ? null : MainCore(mainBlade);
     }
 
     if (loadout.overBladeDataId != null && loadout.metalBladeDataId != null) {
-      final overBlade =
-          await _repository.getOverBladeByDataId(loadout.overBladeDataId!);
+      final overBlade = await _repository.getOverBladeByDataId(
+        loadout.overBladeDataId!,
+      );
 
-      final metalBlade =
-          await _repository.getMetalBladeByDataId(loadout.metalBladeDataId!);
+      final metalBlade = await _repository.getMetalBladeByDataId(
+        loadout.metalBladeDataId!,
+      );
 
       return (overBlade == null || metalBlade == null)
           ? null
@@ -100,12 +108,12 @@ class ResolveBeybladeUseCase {
   }
 
   SpinDirection _spinDirectionOf(BladeAssembly assembly) => switch (assembly) {
-        UnibodyAssembly(:final blade) => blade.spinDirection,
-        SeparatedAssembly(:final core) => switch (core) {
-            OverMetalCore(:final overBlade) => overBlade.spinDirection,
-            MainCore(:final mainBlade) => mainBlade.spinDirection,
-          },
-      };
+    UnibodyAssembly(:final blade) => blade.spinDirection,
+    SeparatedAssembly(:final core) => switch (core) {
+      OverMetalCore(:final overBlade) => overBlade.spinDirection,
+      MainCore(:final mainBlade) => mainBlade.spinDirection,
+    },
+  };
 
   WboLegality _worstLegality(Iterable<WboLegality> values) {
     if (values.any((v) => v == WboLegality.illegal)) return WboLegality.illegal;
@@ -223,8 +231,9 @@ class GetPartDetailsUseCase {
       _repository.getVariantGroup(partTypeKey, dataId);
 
   Future<List<ProductContent>> getIncludedInProducts(
-          String partTypeKey, String dataId) =>
-      _repository.getProductContentsForItem(partTypeKey, dataId);
+    String partTypeKey,
+    String dataId,
+  ) => _repository.getProductContentsForItem(partTypeKey, dataId);
 
   /// The out-of-the-box combos this part is in.
   Future<List<StockCombo>> getStockCombos(String partTypeKey, String dataId) =>
@@ -284,7 +293,8 @@ class DownloadGenerationAssetsUseCase {
 
       if (asset == null) {
         throw AssetDownloadException(
-            'No image pack found for "$generation" on release "$releaseTag".');
+          'No image pack found for "$generation" on release "$releaseTag".',
+        );
       }
 
       // 2. Register Sticky Note
@@ -308,8 +318,10 @@ class DownloadGenerationAssetsUseCase {
 
       onPhaseChanged(AssetDownloadPhase.extracting);
 
-      final pathsByKey =
-          await downloadService.extractAndMap(zipFile, generation);
+      final pathsByKey = await downloadService.extractAndMap(
+        zipFile,
+        generation,
+      );
 
       // 5. Save to Local Database
 
@@ -323,8 +335,10 @@ class DownloadGenerationAssetsUseCase {
 
       onPhaseChanged(AssetDownloadPhase.completed);
 
-      dev.log('Successfully completed entire asset pipeline for $generation',
-          name: _logName);
+      dev.log(
+        'Successfully completed entire asset pipeline for $generation',
+        name: _logName,
+      );
     } catch (e, st) {
       dev.log('Pipeline failed', name: _logName, error: e, stackTrace: st);
 
@@ -370,8 +384,9 @@ class ResumeInFlightDownloadsUseCase {
         if (generation == null) return; // not one of ours, or already handled
 
         dev.log(
-            'Resumed task $taskId (generation "$generation") reported status: $status',
-            name: _logName);
+          'Resumed task $taskId (generation "$generation") reported status: $status',
+          name: _logName,
+        );
 
         if (status != TaskStatus.complete) {
           // Still running, or ended in a state that isn't "done" (failed,
@@ -409,16 +424,19 @@ class ResumeInFlightDownloadsUseCase {
 
           if (!await zipFile.exists()) {
             dev.log(
-                'Resumed task $taskId completed but expected file not found at $expectedPath',
-                name: _logName);
+              'Resumed task $taskId completed but expected file not found at $expectedPath',
+              name: _logName,
+            );
 
             return;
           }
 
           // Finish the processing pipeline
 
-          final pathsByKey =
-              await downloadService.extractAndMap(zipFile, generation);
+          final pathsByKey = await downloadService.extractAndMap(
+            zipFile,
+            generation,
+          );
 
           await dataRepository.applyLocalBeyImagePaths(pathsByKey);
 
@@ -427,11 +445,16 @@ class ResumeInFlightDownloadsUseCase {
           await tracker.markDone(taskId);
 
           dev.log(
-              'Resumed task $taskId (generation "$generation") finished processing successfully',
-              name: _logName);
+            'Resumed task $taskId (generation "$generation") finished processing successfully',
+            name: _logName,
+          );
         } catch (e, st) {
-          dev.log('Failed to finish processing resumed task $taskId',
-              name: _logName, error: e, stackTrace: st);
+          dev.log(
+            'Failed to finish processing resumed task $taskId',
+            name: _logName,
+            error: e,
+            stackTrace: st,
+          );
 
           // Deliberately not marking done -- leaves it recorded as still
 

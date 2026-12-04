@@ -1,14 +1,16 @@
 import 'dart:async';
 
-import 'package:clasher_st/core/errors/exceptions.dart';
-import 'package:clasher_st/core/services/wakelock_service/beyblade_wake_lock_service.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_cat_remdsrc.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/accessory_picker.dart';
-import 'package:clasher_st/features/beyblade_tcg/beyblade_tcg.dart';
+import 'package:beyblade_simulator/core/errors/exceptions.dart';
+import 'package:beyblade_simulator/core/services/wakelock_service/beyblade_wake_lock_service.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_cat_remdsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/accessory_picker.dart';
+import 'package:beyblade_simulator/features/beyblade_tcg/beyblade_tcg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'dart:developer' as dev;
+
 import 'beyblade_sync_state.dart';
 
 /// Outcome of one catalog update check, for the settings button.
@@ -29,10 +31,10 @@ class BeybladeSyncCubit extends Cubit<BeybladeSyncState> {
     required SyncBeybladeDataUseCase syncUseCase,
     required BeybladeCatalogRemoteDataSource catalogRemote,
     TcgCatalog? tcgCatalog,
-  })  : _syncUseCase = syncUseCase,
-        _catalogRemote = catalogRemote,
-        _tcgCatalog = tcgCatalog,
-        super(const SyncIdle()) {
+  }) : _syncUseCase = syncUseCase,
+       _catalogRemote = catalogRemote,
+       _tcgCatalog = tcgCatalog,
+       super(const SyncIdle()) {
     dev.log('Initialized', name: _logName);
   }
 
@@ -111,8 +113,10 @@ class BeybladeSyncCubit extends Cubit<BeybladeSyncState> {
     final meta = await _syncUseCase.getSyncMetadata();
     _metadata = meta;
     if (meta.hasMetadata && !meta.isBundled) {
-      dev.log('Keeping downloaded catalog ${meta.catalogVersion}',
-          name: _logName);
+      dev.log(
+        'Keeping downloaded catalog ${meta.catalogVersion}',
+        name: _logName,
+      );
       emit(SyncReady(checkedAt: _lastCheckedAt));
       return;
     }
@@ -156,8 +160,9 @@ class BeybladeSyncCubit extends Cubit<BeybladeSyncState> {
       }
 
       dev.log(
-          'Catalog update: ${meta.catalogVersion ?? 'none'} -> ${release.version}',
-          name: _logName);
+        'Catalog update: ${meta.catalogVersion ?? 'none'} -> ${release.version}',
+        name: _logName,
+      );
 
       // Download and verify first. Nothing local is touched until the
       // file has passed its checksum and contains every sheet.
@@ -209,8 +214,10 @@ class BeybladeSyncCubit extends Cubit<BeybladeSyncState> {
     if (meta.hasMetadata) {
       emit(SyncReady(checkedAt: _lastCheckedAt));
     } else {
-      dev.log('Apply left no catalog; restoring the bundled one',
-          name: _logName);
+      dev.log(
+        'Apply left no catalog; restoring the bundled one',
+        name: _logName,
+      );
       await loadBundledMetadata();
     }
   }
@@ -244,23 +251,35 @@ class BeybladeSyncCubit extends Cubit<BeybladeSyncState> {
           case SyncInProgress():
             emit(SyncRunning(task: SyncTask.metadata, progress: progress));
           case SyncCompleted(:final summary):
-            dev.log('Catalog applied: ${summary.totalRecords} records',
-                name: _logName);
+            dev.log(
+              'Catalog applied: ${summary.totalRecords} records',
+              name: _logName,
+            );
             emit(SyncFinished(task: SyncTask.metadata, summary: summary));
           case SyncFailed(:final message):
-            emit(SyncError(
+            emit(
+              SyncError(
                 task: SyncTask.metadata,
                 message: message,
-                wasUserInitiated: true));
+                wasUserInitiated: true,
+              ),
+            );
         }
       }
     } catch (e, st) {
-      dev.log('Error during catalog run',
-          name: _logName, error: e, stackTrace: st);
-      emit(SyncError(
+      dev.log(
+        'Error during catalog run',
+        name: _logName,
+        error: e,
+        stackTrace: st,
+      );
+      emit(
+        SyncError(
           task: SyncTask.metadata,
           message: e.toString(),
-          wasUserInitiated: true));
+          wasUserInitiated: true,
+        ),
+      );
     } finally {
       await BeybladeWakelockService.disable();
     }

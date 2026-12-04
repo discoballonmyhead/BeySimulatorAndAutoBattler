@@ -1,4 +1,4 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -50,33 +50,32 @@ class PagedState<T> extends Equatable {
     String? query,
     int? total,
     bool? fromDevice,
-  }) =>
-      PagedState<T>(
-        items: items ?? this.items,
-        loading: loading ?? this.loading,
-        loaded: loaded ?? this.loaded,
-        loadingMore: loadingMore ?? this.loadingMore,
-        failed: failed ?? this.failed,
-        moreFailed: moreFailed ?? this.moreFailed,
-        nextCursor: clearCursor ? null : (nextCursor ?? this.nextCursor),
-        query: query ?? this.query,
-        total: total ?? this.total,
-        fromDevice: fromDevice ?? this.fromDevice,
-      );
+  }) => PagedState<T>(
+    items: items ?? this.items,
+    loading: loading ?? this.loading,
+    loaded: loaded ?? this.loaded,
+    loadingMore: loadingMore ?? this.loadingMore,
+    failed: failed ?? this.failed,
+    moreFailed: moreFailed ?? this.moreFailed,
+    nextCursor: clearCursor ? null : (nextCursor ?? this.nextCursor),
+    query: query ?? this.query,
+    total: total ?? this.total,
+    fromDevice: fromDevice ?? this.fromDevice,
+  );
 
   @override
   List<Object?> get props => [
-        items,
-        loading,
-        loaded,
-        loadingMore,
-        failed,
-        moreFailed,
-        nextCursor,
-        query,
-        total,
-        fromDevice,
-      ];
+    items,
+    loading,
+    loaded,
+    loadingMore,
+    failed,
+    moreFailed,
+    nextCursor,
+    query,
+    total,
+    fromDevice,
+  ];
 }
 
 /// Loads a list a page at a time: [load] (first page / new search),
@@ -95,19 +94,22 @@ abstract class PagedCubit<T> extends Cubit<PagedState<T>> {
   Future<void> load({String? query}) async {
     final q = (query ?? state.query).trim();
     final token = ++_token;
-    emit(state.copyWith(
-        loading: true, failed: false, moreFailed: false, query: q));
+    emit(
+      state.copyWith(loading: true, failed: false, moreFailed: false, query: q),
+    );
     try {
       final page = await fetch(null, q, pageSize);
       if (isClosed || token != _token) return;
-      emit(PagedState<T>(
-        items: page.items,
-        loaded: true,
-        nextCursor: page.nextCursor,
-        query: q,
-        total: page.total,
-        fromDevice: page.fromDevice,
-      ));
+      emit(
+        PagedState<T>(
+          items: page.items,
+          loaded: true,
+          nextCursor: page.nextCursor,
+          query: q,
+          total: page.total,
+          fromDevice: page.fromDevice,
+        ),
+      );
     } catch (_) {
       if (isClosed || token != _token) return;
       emit(state.copyWith(loading: false, loaded: true, failed: true));
@@ -123,16 +125,18 @@ abstract class PagedCubit<T> extends Cubit<PagedState<T>> {
       final page = await fetch(cursor, state.query, pageSize);
       if (isClosed || token != _token) return;
       final seen = {for (final i in state.items) idOf(i)};
-      emit(state.copyWith(
-        items: [
-          ...state.items,
-          ...page.items.where((i) => !seen.contains(idOf(i))),
-        ],
-        loadingMore: false,
-        nextCursor: page.nextCursor,
-        clearCursor: page.nextCursor == null,
-        total: page.total,
-      ));
+      emit(
+        state.copyWith(
+          items: [
+            ...state.items,
+            ...page.items.where((i) => !seen.contains(idOf(i))),
+          ],
+          loadingMore: false,
+          nextCursor: page.nextCursor,
+          clearCursor: page.nextCursor == null,
+          total: page.total,
+        ),
+      );
     } catch (_) {
       if (isClosed || token != _token) return;
       emit(state.copyWith(loadingMore: false, moreFailed: true));
@@ -147,10 +151,12 @@ abstract class PagedCubit<T> extends Cubit<PagedState<T>> {
   /// Puts a new item on top right away (it's the newest).
   void addFirst(T item) {
     final id = idOf(item);
-    emit(state.copyWith(
-      items: [item, ...state.items.where((i) => idOf(i) != id)],
-      total: state.total + 1,
-    ));
+    emit(
+      state.copyWith(
+        items: [item, ...state.items.where((i) => idOf(i) != id)],
+        total: state.total + 1,
+      ),
+    );
   }
 
   /// Swaps an item for its edited version, in place. Not in the list
@@ -158,8 +164,11 @@ abstract class PagedCubit<T> extends Cubit<PagedState<T>> {
   void replace(T item) {
     final id = idOf(item);
     if (!state.items.any((i) => idOf(i) == id)) return;
-    emit(state.copyWith(
-        items: [for (final i in state.items) idOf(i) == id ? item : i]));
+    emit(
+      state.copyWith(
+        items: [for (final i in state.items) idOf(i) == id ? item : i],
+      ),
+    );
   }
 
   /// Takes an item out right away; returns it (for putting it back).
@@ -174,8 +183,9 @@ abstract class PagedCubit<T> extends Cubit<PagedState<T>> {
       }
     }
     if (removed == null) return null;
-    emit(state.copyWith(
-        items: kept, total: state.total > 0 ? state.total - 1 : 0));
+    emit(
+      state.copyWith(items: kept, total: state.total > 0 ? state.total - 1 : 0),
+    );
     return removed;
   }
 }
@@ -275,15 +285,19 @@ class DecksPageCubit extends PagedCubit<DeckEntry> {
 
   /// A combo was edited on the Combos tab: decks with it show the change.
   void comboChanged(Combo combo) {
-    emit(state
-        .copyWith(items: [for (final e in state.items) e.withCombo(combo)]));
+    emit(
+      state.copyWith(items: [for (final e in state.items) e.withCombo(combo)]),
+    );
   }
 
   /// A combo was deleted on the Combos tab: decks drop it, as the server
   /// and the phone do.
   void comboDeleted(String comboId) {
-    emit(state.copyWith(
-        items: [for (final e in state.items) e.withoutCombo(comboId)]));
+    emit(
+      state.copyWith(
+        items: [for (final e in state.items) e.withoutCombo(comboId)],
+      ),
+    );
   }
 }
 

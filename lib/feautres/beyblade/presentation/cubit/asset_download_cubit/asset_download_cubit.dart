@@ -1,7 +1,7 @@
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/core/services/wakelock_service/beyblade_wake_lock_service.dart';
-import 'package:clasher_st/features/beyblade/domain/usecases/usecases.dart';
+import 'package:beyblade_simulator/core/services/wakelock_service/beyblade_wake_lock_service.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/usecases/usecases.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'asset_download_state.dart';
@@ -10,9 +10,9 @@ class AssetDownloadCubit extends Cubit<AssetDownloadState> {
   AssetDownloadCubit({
     required DownloadGenerationAssetsUseCase downloadUseCase,
     required String githubReleaseTag,
-  })  : _downloadUseCase = downloadUseCase,
-        _releaseTag = githubReleaseTag,
-        super(const AssetDownloadState()) {
+  }) : _downloadUseCase = downloadUseCase,
+       _releaseTag = githubReleaseTag,
+       super(const AssetDownloadState()) {
     dev.log('Initialized for tag $_releaseTag', name: _logName);
   }
 
@@ -30,18 +30,16 @@ class AssetDownloadCubit extends Cubit<AssetDownloadState> {
   };
 
   Future<void> downloadCompleteAssets(String generation) async {
-    dev.log('downloadCompleteAssets started for generation: $generation',
-        name: _logName);
+    dev.log(
+      'downloadCompleteAssets started for generation: $generation',
+      name: _logName,
+    );
     if (_activePhases.contains(state.phase)) {
       return; // ignore while one's already running
     }
 
     // 1. Reset state to get the UI ready for a new download
-    emit(state.copyWith(
-      generation: generation,
-      progress: 0,
-      clearError: true,
-    ));
+    emit(state.copyWith(generation: generation, progress: 0, clearError: true));
 
     try {
       // 2. Delegate ALL the complex logic to the Use Case.
@@ -59,16 +57,19 @@ class AssetDownloadCubit extends Cubit<AssetDownloadState> {
       );
 
       // 3. If the Use Case finishes without throwing an error, we are 100% done!
-      emit(state.copyWith(
-          progress: 1.0)); // Just to ensure the progress bar finishes
+      emit(
+        state.copyWith(progress: 1.0),
+      ); // Just to ensure the progress bar finishes
     } catch (e) {
       // 4. If anything fails (network error, no zip found, extraction failed),
       // the Use Case throws it, and we catch it here to show the user.
       dev.log('Download caught error from Use Case', name: _logName, error: e);
-      emit(state.copyWith(
-        phase: AssetDownloadPhase.failed,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          phase: AssetDownloadPhase.failed,
+          errorMessage: e.toString(),
+        ),
+      );
     } finally {
       await BeybladeWakelockService.disable();
     }

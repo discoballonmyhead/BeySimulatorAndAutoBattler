@@ -1,5 +1,5 @@
-import 'package:clasher_st/features/beyblade/parts_list.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/parts_list_cubit/parts_list_cubit.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -58,15 +58,14 @@ class PartListEditState extends Equatable {
     bool? saving,
     bool? deleting,
     String? error,
-  }) =>
-      PartListEditState(
-        status: status ?? this.status,
-        original: original ?? this.original,
-        draft: draft ?? this.draft,
-        saving: saving ?? this.saving,
-        deleting: deleting ?? this.deleting,
-        error: error,
-      );
+  }) => PartListEditState(
+    status: status ?? this.status,
+    original: original ?? this.original,
+    draft: draft ?? this.draft,
+    saving: saving ?? this.saving,
+    deleting: deleting ?? this.deleting,
+    error: error,
+  );
 
   @override
   List<Object?> get props => [status, original, draft, saving, deleting, error];
@@ -83,15 +82,20 @@ class PartListEditCubit extends Cubit<PartListEditState> {
   String? _id;
 
   static final _uuid = RegExp(
-      r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-      caseSensitive: false);
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
 
   /// [id] null starts a new kit, of [kind] (ban list by default).
   Future<void> open(String? id, {PartListKind kind = PartListKind.ban}) async {
     _id = id;
     if (id == null) {
-      emit(PartListEditState(
-          status: PartListEditStatus.ready, draft: PartList(kind: kind)));
+      emit(
+        PartListEditState(
+          status: PartListEditStatus.ready,
+          draft: PartList(kind: kind),
+        ),
+      );
       return;
     }
     if (!_uuid.hasMatch(id)) {
@@ -102,10 +106,15 @@ class PartListEditCubit extends Cubit<PartListEditState> {
     // Opened from the list page: show the copy we have right away, then
     // refresh it in the background.
     final known = _repo.cached(id);
-    emit(known == null
-        ? const PartListEditState()
-        : PartListEditState(
-            status: PartListEditStatus.ready, original: known, draft: known));
+    emit(
+      known == null
+          ? const PartListEditState()
+          : PartListEditState(
+              status: PartListEditStatus.ready,
+              original: known,
+              draft: known,
+            ),
+    );
 
     try {
       final fresh = await _repo.fetchById(id);
@@ -116,17 +125,23 @@ class PartListEditCubit extends Cubit<PartListEditState> {
       }
       // Don't throw away edits the user already started on the cached copy.
       final keepDraft = state.status == PartListEditStatus.ready && state.dirty;
-      emit(state.copyWith(
-        status: PartListEditStatus.ready,
-        original: fresh,
-        draft: keepDraft ? state.draft : fresh,
-      ));
+      emit(
+        state.copyWith(
+          status: PartListEditStatus.ready,
+          original: fresh,
+          draft: keepDraft ? state.draft : fresh,
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
       // Already showing the cached copy: saving will report any problem.
       if (state.status == PartListEditStatus.ready) return;
-      emit(state.copyWith(
-          status: PartListEditStatus.failure, error: partListsErrorMessage(e)));
+      emit(
+        state.copyWith(
+          status: PartListEditStatus.failure,
+          error: partListsErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -145,15 +160,18 @@ class PartListEditCubit extends Cubit<PartListEditState> {
     if (!state.canSave) return;
     emit(state.copyWith(saving: true));
     try {
-      final saved =
-          await _repo.save(state.draft.copyWith(name: state.draft.name.trim()));
+      final saved = await _repo.save(
+        state.draft.copyWith(name: state.draft.name.trim()),
+      );
       if (isClosed) return;
-      emit(state.copyWith(
-        status: PartListEditStatus.saved,
-        original: saved,
-        draft: saved,
-        saving: false,
-      ));
+      emit(
+        state.copyWith(
+          status: PartListEditStatus.saved,
+          original: saved,
+          draft: saved,
+          saving: false,
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
       emit(state.copyWith(saving: false, error: partListsErrorMessage(e)));

@@ -1,18 +1,18 @@
 import 'dart:developer' as dev;
 
-import 'package:clasher_st/core/constants/app_constants.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_extras_ldsrc.dart';
-import 'package:clasher_st/features/beyblade/data/dsrces/beyblade_ldsrc.dart';
-import 'package:clasher_st/features/beyblade/data/isolates/beyblade_bundle_parser.dart';
-import 'package:clasher_st/features/beyblade/data/models/models.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/core/constants/app_constants.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_extras_ldsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/data/dsrces/beyblade_ldsrc.dart';
+import 'package:beyblade_simulator/features/beyblade/data/isolates/beyblade_bundle_parser.dart';
+import 'package:beyblade_simulator/features/beyblade/data/models/models.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
 import 'package:flutter/foundation.dart';
 
 class BeyDataRepoImpl implements BeybladeDataRepo {
   BeyDataRepoImpl(this._ldsrc, [BeybladeExtrasLocalDataSource? extras])
-      : _extras = extras ?? HiveBeybladeExtrasLocalDataSource();
+    : _extras = extras ?? HiveBeybladeExtrasLocalDataSource();
 
   final BeybladeDataLocalDatasource _ldsrc;
 
@@ -36,7 +36,7 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     }
   }
 
-//Beyblade sync
+  //Beyblade sync
 
   @override
   Future<bool> hasAvailData() async =>
@@ -87,7 +87,8 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
 
       if (parsed.totalRecords == 0) {
         throw StateError(
-            'The catalog contained no parts; keeping the current data.');
+          'The catalog contained no parts; keeping the current data.',
+        );
       }
 
       yield const SyncInProgress(fraction: 0.6, message: 'Saving part data…');
@@ -133,14 +134,17 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
       );
 
       yield SyncCompleted(
-          summary: SyncSummary(
-              totalRecords: parsed.totalRecords, syncedAt: DateTime.now()));
+        summary: SyncSummary(
+          totalRecords: parsed.totalRecords,
+          syncedAt: DateTime.now(),
+        ),
+      );
     } catch (e) {
       yield SyncFailed(message: e.toString());
     }
   }
 
-//Combo REpo IML
+  //Combo REpo IML
 
   @override
   Future<List<Combo>> getAllCombos() async =>
@@ -167,15 +171,17 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     // Same as the server does on delete: decks drop the dead combo.
     for (final deck in _ldsrc.getAllDecks()) {
       if (!deck.comboIds.contains(id)) continue;
-      await _ldsrc.saveDeck(DeckModel(
-        id: deck.id,
-        name: deck.name,
-        comboIds: [
-          for (final c in deck.comboIds)
-            if (c != id) c
-        ],
-        createdAtMillis: deck.createdAtMillis,
-      ));
+      await _ldsrc.saveDeck(
+        DeckModel(
+          id: deck.id,
+          name: deck.name,
+          comboIds: [
+            for (final c in deck.comboIds)
+              if (c != id) c,
+          ],
+          createdAtMillis: deck.createdAtMillis,
+        ),
+      );
     }
     await _queue((o) => o.delete('combos', id));
   }
@@ -207,7 +213,8 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
 
     if (unique.length < 3) {
       throw ArgumentError(
-          'A deck needs at least 3 unique combos (got ${unique.length}).');
+        'A deck needs at least 3 unique combos (got ${unique.length}).',
+      );
     }
 
     final model = DeckModel(
@@ -234,7 +241,8 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     final unique = deck.comboIds.toSet();
     if (unique.length < 3) {
       throw ArgumentError(
-          'A deck needs at least 3 unique combos (got ${unique.length}).');
+        'A deck needs at least 3 unique combos (got ${unique.length}).',
+      );
     }
     final model = DeckModel(
       id: deck.id,
@@ -247,13 +255,13 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     return model.toEntity();
   }
 
-//DECK SLOTs
+  //DECK SLOTs
 
   @override
   Future<List<DeckSlot>> getAllDeckSlots() async => [
-        for (var i = 0; i < AppConstants.slotCount; i++)
-          DeckSlot(index: i, loadout: _decode(i, _ldsrc.getDeckShareCode(i))),
-      ];
+    for (var i = 0; i < AppConstants.slotCount; i++)
+      DeckSlot(index: i, loadout: _decode(i, _ldsrc.getDeckShareCode(i))),
+  ];
 
   BeybladeLoadout? _decode(int index, String? shareCode) {
     if (shareCode == null) return null;
@@ -412,7 +420,7 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     return (
       base.substring(0, firstHyphen),
       base.substring(firstHyphen + 1),
-      isMinified
+      isMinified,
     );
   }
 
@@ -452,16 +460,19 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
 
   @override
   Future<List<ProductContent>> getProductContentsForItem(
-          String partType, String partDataId) async =>
-      _ldsrc
-          .getAllProductContents()
-          .where((m) => m.partType == partType && m.partDataId == partDataId)
-          .map((m) => m.toEntity())
-          .toList();
+    String partType,
+    String partDataId,
+  ) async => _ldsrc
+      .getAllProductContents()
+      .where((m) => m.partType == partType && m.partDataId == partDataId)
+      .map((m) => m.toEntity())
+      .toList();
 
   @override
   Future<BeybladePart?> getPartByTypeAndDataId(
-      String partTypeKey, String dataId) async {
+    String partTypeKey,
+    String dataId,
+  ) async {
     switch (partTypeKey) {
       case 'blades':
         return getBladeByDataId(dataId);
@@ -525,12 +536,15 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
 
   @override
   Future<List<BeybladePart>> getVariantGroup(
-      String partTypeKey, String dataId) async {
+    String partTypeKey,
+    String dataId,
+  ) async {
     final all = await _getAllForType(partTypeKey);
 
-    final target = all.firstWhere((p) => p.dataId == dataId,
-        orElse: () =>
-            throw ArgumentError('No $partTypeKey with dataId $dataId'));
+    final target = all.firstWhere(
+      (p) => p.dataId == dataId,
+      orElse: () => throw ArgumentError('No $partTypeKey with dataId $dataId'),
+    );
 
     final rootId = target.parentPartId ?? target.dataId;
 
@@ -553,10 +567,11 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
 
   @override
   Future<List<StockCombo>> getStockCombosForPart(
-          String partTypeKey, String dataId) async =>
-      (await getAllStockCombos())
-          .where((c) => c.usesPart(partTypeKey, dataId))
-          .toList();
+    String partTypeKey,
+    String dataId,
+  ) async => (await getAllStockCombos())
+      .where((c) => c.usesPart(partTypeKey, dataId))
+      .toList();
 
   @override
   Future<List<Blader>> getAllBladers() async =>
@@ -576,13 +591,14 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     final byId = {for (final b in await getAllBladers()) b.bladerId: b};
     return [
       for (final id in part.bladerIds)
-        if (byId[id] != null) byId[id]!
+        if (byId[id] != null) byId[id]!,
     ];
   }
 
   @override
   Future<List<(String, BeybladePart)>> getPartsForBlader(
-      String bladerId) async {
+    String bladerId,
+  ) async {
     const keys = [
       'blades',
       'lockChips',
@@ -596,7 +612,7 @@ class BeyDataRepoImpl implements BeybladeDataRepo {
     return [
       for (final key in keys)
         for (final p in await _getAllForType(key))
-          if (p.bladerIds.contains(bladerId)) (key, p)
+          if (p.bladerIds.contains(bladerId)) (key, p),
     ];
   }
 }

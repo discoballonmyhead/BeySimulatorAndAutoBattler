@@ -1,5 +1,5 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -50,7 +50,8 @@ class _BeybladeDisplayPageState extends State<BeybladeDisplayPage> {
             onPressed: () {
               Clipboard.setData(ClipboardData(text: bey.loadout.toShareCode()));
               ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Build code copied')));
+                const SnackBar(content: Text('Build code copied')),
+              );
             },
           ),
         ],
@@ -62,9 +63,13 @@ class _BeybladeDisplayPageState extends State<BeybladeDisplayPage> {
             SegmentedButton<_ViewMode>(
               segments: const [
                 ButtonSegment(
-                    value: _ViewMode.combined, label: Text('Combined')),
+                  value: _ViewMode.combined,
+                  label: Text('Combined'),
+                ),
                 ButtonSegment(
-                    value: _ViewMode.isolated, label: Text('Isolated')),
+                  value: _ViewMode.isolated,
+                  label: Text('Isolated'),
+                ),
               ],
               selected: {_mode},
               onSelectionChanged: (s) => setState(() => _mode = s.first),

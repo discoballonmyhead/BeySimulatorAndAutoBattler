@@ -1,15 +1,15 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_dialog_widget.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/bey_builder_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/pages/combo_picker_page.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/paged_list_view.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/resolved_bey_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/resolved_minified_bey_tile.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_dialog_widget.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/bey_builder_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/pages/combo_picker_page.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/paged_list_view.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/resolved_bey_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/resolved_minified_bey_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -71,7 +71,11 @@ class _CombosDecksPageState extends State<CombosDecksPage>
       ),
       body: Padding(
         padding: EdgeInsets.fromLTRB(
-            rc.horizontalPadding, rc.sm, rc.horizontalPadding, rc.sm),
+          rc.horizontalPadding,
+          rc.sm,
+          rc.horizontalPadding,
+          rc.sm,
+        ),
         child: Column(
           children: [
             HoloTabBar(
@@ -96,21 +100,27 @@ class _CombosDecksPageState extends State<CombosDecksPage>
 
 // ── Create ───────────────────────────────────────────────────────────────────
 
-Future<String?> _promptForName(BuildContext context,
-    {required String title, String initial = ''}) {
+Future<String?> _promptForName(
+  BuildContext context, {
+  required String title,
+  String initial = '',
+}) {
   final controller = TextEditingController(text: initial);
   return AppDialogWidget.show<String>(
     context,
     title: title,
     content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: const InputDecoration(hintText: 'Name')),
+      controller: controller,
+      autofocus: true,
+      decoration: const InputDecoration(hintText: 'Name'),
+    ),
     actionButton: FilledButton(
       onPressed: () {
         final trimmed = controller.text.trim();
-        Navigator.of(context, rootNavigator: true)
-            .pop(trimmed.isEmpty ? null : trimmed);
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pop(trimmed.isEmpty ? null : trimmed);
       },
       child: Text(TrTokens.saveTxt.tr),
     ),
@@ -139,8 +149,10 @@ Future<void> _createCombo(BuildContext context) async {
   );
   if (beyblade == null || !context.mounted) return;
 
-  final name =
-      await _promptForName(context, title: TrTokens.nameThisComboTxt.tr);
+  final name = await _promptForName(
+    context,
+    title: TrTokens.nameThisComboTxt.tr,
+  );
   if (name == null || !context.mounted) return;
 
   try {
@@ -165,8 +177,10 @@ Future<void> _createDeck(BuildContext context) async {
   final picked = await ComboPickerPage.open(context, minSelected: 3);
   if (picked == null || picked.length < 3 || !context.mounted) return;
 
-  final name =
-      await _promptForName(context, title: TrTokens.nameThisDeckTxt.tr);
+  final name = await _promptForName(
+    context,
+    title: TrTokens.nameThisDeckTxt.tr,
+  );
   if (name == null || !context.mounted) return;
 
   try {
@@ -174,7 +188,9 @@ Future<void> _createDeck(BuildContext context) async {
   } on ArgumentError catch (e) {
     if (context.mounted) {
       _snack(
-          context, e.message?.toString() ?? TrTokens.couldNotCreateDeckTxt.tr);
+        context,
+        e.message?.toString() ?? TrTokens.couldNotCreateDeckTxt.tr,
+      );
     }
   } catch (_) {
     if (context.mounted) _snack(context, TrTokens.couldNotCreateDeckTxt.tr);
@@ -185,16 +201,21 @@ Future<void> _createDeck(BuildContext context) async {
 
 /// Renames a combo; decks that use it show the new name.
 Future<void> _renameCombo(BuildContext context, Combo combo) async {
-  final name = await _promptForName(context,
-      title: TrTokens.renameComboTitle.tr, initial: combo.name);
+  final name = await _promptForName(
+    context,
+    title: TrTokens.renameComboTitle.tr,
+    initial: combo.name,
+  );
   if (name == null || name == combo.name || !context.mounted) return;
   await _saveCombo(
-      context,
-      Combo(
-          id: combo.id,
-          name: name,
-          loadout: combo.loadout,
-          createdAt: combo.createdAt));
+    context,
+    Combo(
+      id: combo.id,
+      name: name,
+      loadout: combo.loadout,
+      createdAt: combo.createdAt,
+    ),
+  );
 }
 
 /// Opens the builder with the combo's parts; the result replaces them.
@@ -211,12 +232,14 @@ Future<void> _rebuildCombo(BuildContext context, Combo combo) async {
   if (beyblade == null || !context.mounted) return;
   if (beyblade.loadout == combo.loadout) return;
   await _saveCombo(
-      context,
-      Combo(
-          id: combo.id,
-          name: combo.name,
-          loadout: beyblade.loadout,
-          createdAt: combo.createdAt));
+    context,
+    Combo(
+      id: combo.id,
+      name: combo.name,
+      loadout: beyblade.loadout,
+      createdAt: combo.createdAt,
+    ),
+  );
 }
 
 Future<void> _saveCombo(BuildContext context, Combo combo) async {
@@ -234,38 +257,51 @@ Future<void> _saveCombo(BuildContext context, Combo combo) async {
 /// Renames a deck.
 Future<void> _renameDeck(BuildContext context, DeckEntry entry) async {
   final deck = entry.deck;
-  final name = await _promptForName(context,
-      title: TrTokens.renameDeckTitle.tr, initial: deck.name);
+  final name = await _promptForName(
+    context,
+    title: TrTokens.renameDeckTitle.tr,
+    initial: deck.name,
+  );
   if (name == null || name == deck.name || !context.mounted) return;
   await _saveDeck(
-      context,
-      Deck(
-          id: deck.id,
-          name: name,
-          comboIds: deck.comboIds,
-          createdAt: deck.createdAt),
-      entry.combos);
+    context,
+    Deck(
+      id: deck.id,
+      name: name,
+      comboIds: deck.comboIds,
+      createdAt: deck.createdAt,
+    ),
+    entry.combos,
+  );
 }
 
 /// Opens the picker with the deck's combos ticked; the picks (3 or more,
 /// in the order picked) become the deck.
 Future<void> _changeDeckCombos(BuildContext context, DeckEntry entry) async {
-  final picked = await ComboPickerPage.open(context,
-      minSelected: 3, initial: entry.combos);
+  final picked = await ComboPickerPage.open(
+    context,
+    minSelected: 3,
+    initial: entry.combos,
+  );
   if (picked == null || picked.length < 3 || !context.mounted) return;
   final deck = entry.deck;
   await _saveDeck(
-      context,
-      Deck(
-          id: deck.id,
-          name: deck.name,
-          comboIds: [for (final c in picked) c.id],
-          createdAt: deck.createdAt),
-      picked);
+    context,
+    Deck(
+      id: deck.id,
+      name: deck.name,
+      comboIds: [for (final c in picked) c.id],
+      createdAt: deck.createdAt,
+    ),
+    picked,
+  );
 }
 
 Future<void> _saveDeck(
-    BuildContext context, Deck deck, List<Combo> combos) async {
+  BuildContext context,
+  Deck deck,
+  List<Combo> combos,
+) async {
   try {
     await context.read<DecksPageCubit>().update(deck, combos);
     if (context.mounted) _snack(context, TrTokens.deckSavedTxt.tr);
@@ -299,19 +335,24 @@ class _EditMenu extends StatelessWidget {
     final danger = HoloTokens.of(context).danger;
     final button = PopupMenuButton<String>(
       tooltip: TrTokens.editOrDeleteTooltip.tr,
-      icon: Icon(Icons.more_vert,
-          size: 20, color: onDark ? Colors.white : cs.onSurfaceVariant),
+      icon: Icon(
+        Icons.more_vert,
+        size: 20,
+        color: onDark ? Colors.white : cs.onSurfaceVariant,
+      ),
       shape: const ChamferBorder.tab(cut: 10),
       onSelected: onSelected,
       itemBuilder: (_) => [
         for (final (value, icon, label, isDanger) in items)
           PopupMenuItem<String>(
             value: value,
-            child: Row(children: [
-              Icon(icon, size: 18, color: isDanger ? danger : cs.onSurface),
-              const SizedBox(width: 10),
-              Text(label, style: TextStyle(color: isDanger ? danger : null)),
-            ]),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: isDanger ? danger : cs.onSurface),
+                const SizedBox(width: 10),
+                Text(label, style: TextStyle(color: isDanger ? danger : null)),
+              ],
+            ),
           ),
       ],
     );
@@ -365,19 +406,19 @@ class _CombosTab extends StatelessWidget {
                     'rename',
                     Icons.edit_outlined,
                     TrTokens.renameComboTitle.tr,
-                    false
+                    false,
                   ),
                   (
                     'parts',
                     Icons.build_outlined,
                     TrTokens.changePartsTxt.tr,
-                    false
+                    false,
                   ),
                   (
                     'delete',
                     Icons.delete_outline,
                     TrTokens.deleteComboTxt.tr,
-                    true
+                    true,
                   ),
                 ],
                 onSelected: (v) async {
@@ -472,64 +513,72 @@ class _DeckCard extends StatelessWidget {
       child: InkWell(
         onTap: entry.combos.isEmpty
             ? null
-            : () => showDeckDialog(context,
+            : () => showDeckDialog(
+                context,
                 title: deck.name,
-                beys: [for (final c in entry.combos) c.loadout]),
+                beys: [for (final c in entry.combos) c.loadout],
+              ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(deck.name,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          deck.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(
-                          TrTokens.combosCountFormat
-                              .trArgs(['${entry.combos.length}']),
-                          style: TextStyle(color: cs.onSurfaceVariant)),
-                    ],
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          TrTokens.combosCountFormat.trArgs([
+                            '${entry.combos.length}',
+                          ]),
+                          style: TextStyle(color: cs.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                _EditMenu(
-                  items: [
-                    (
-                      'rename',
-                      Icons.edit_outlined,
-                      TrTokens.renameDeckTitle.tr,
-                      false
-                    ),
-                    (
-                      'combos',
-                      Icons.swap_horiz,
-                      TrTokens.changeCombosTxt.tr,
-                      false
-                    ),
-                    (
-                      'delete',
-                      Icons.delete_outline,
-                      TrTokens.deleteDeckTxt.tr,
-                      true
-                    ),
-                  ],
-                  onSelected: (v) {
-                    switch (v) {
-                      case 'rename':
-                        onRename();
-                      case 'combos':
-                        onChangeCombos();
-                      default:
-                        onDelete();
-                    }
-                  },
-                ),
-              ]),
+                  _EditMenu(
+                    items: [
+                      (
+                        'rename',
+                        Icons.edit_outlined,
+                        TrTokens.renameDeckTitle.tr,
+                        false,
+                      ),
+                      (
+                        'combos',
+                        Icons.swap_horiz,
+                        TrTokens.changeCombosTxt.tr,
+                        false,
+                      ),
+                      (
+                        'delete',
+                        Icons.delete_outline,
+                        TrTokens.deleteDeckTxt.tr,
+                        true,
+                      ),
+                    ],
+                    onSelected: (v) {
+                      switch (v) {
+                        case 'rename':
+                          onRename();
+                        case 'combos':
+                          onChangeCombos();
+                        default:
+                          onDelete();
+                      }
+                    },
+                  ),
+                ],
+              ),
               if (entry.combos.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Wrap(
@@ -544,8 +593,9 @@ class _DeckCard extends StatelessWidget {
               if (entry.missing > 0) ...[
                 const SizedBox(height: 8),
                 Text(
-                  TrTokens.deckMissingCombosTxt
-                      .trParams({'count': '${entry.missing}'}),
+                  TrTokens.deckMissingCombosTxt.trParams({
+                    'count': '${entry.missing}',
+                  }),
                   style: TextStyle(fontSize: 12.5, color: cs.error),
                 ),
               ],
@@ -560,12 +610,13 @@ class _DeckCard extends StatelessWidget {
 // ── Shared ───────────────────────────────────────────────────────────────────
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState(
-      {required this.icon,
-      required this.title,
-      required this.buttonLabel,
-      required this.onPressed,
-      this.footnote});
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.buttonLabel,
+    required this.onPressed,
+    this.footnote,
+  });
   final IconData icon;
   final String title;
   final String buttonLabel;
@@ -583,19 +634,24 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 40, color: cs.onSurfaceVariant),
             const SizedBox(height: 16),
-            Text(title,
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton.icon(
-                onPressed: onPressed,
-                icon: const Icon(Icons.add),
-                label: Text(buttonLabel)),
+              onPressed: onPressed,
+              icon: const Icon(Icons.add),
+              label: Text(buttonLabel),
+            ),
             if (footnote != null) ...[
               const SizedBox(height: 12),
-              Text(footnote!,
-                  style: TextStyle(color: cs.error),
-                  textAlign: TextAlign.center),
+              Text(
+                footnote!,
+                style: TextStyle(color: cs.error),
+                textAlign: TextAlign.center,
+              ),
             ],
           ],
         ),
@@ -613,10 +669,17 @@ class _NameChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-          color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-      child: Text(name,
-          style: const TextStyle(
-              color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        name,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

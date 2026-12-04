@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:clasher_st/core/network/rpc_parser.dart';
-import 'package:clasher_st/features/beyblade/parts_list.dart';
+import 'package:beyblade_simulator/core/network/rpc_parser.dart';
+import 'package:beyblade_simulator/features/beyblade/parts_list.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -22,10 +22,10 @@ class PartListsException implements Exception {
 
 /// The message to show for a failed part-list call.
 String partListsErrorMessage(Object e) => switch (e) {
-      PartListsException(:final message) => message,
-      PostgrestException(:final message) => message,
-      _ => "Couldn't reach the server. Try again.",
-    };
+  PartListsException(:final message) => message,
+  PostgrestException(:final message) => message,
+  _ => "Couldn't reach the server. Try again.",
+};
 
 /// A saved list was created, changed or deleted. Every cubit showing lists
 /// (this page, the create-tournament "My lists") listens, so no screen has
@@ -67,7 +67,8 @@ class PartListsRepository {
     final map = Map<String, dynamic>.from(response as Map);
     if (map['status'] != 200) {
       throw PartListsException(
-          map['error']?.toString() ?? 'Something went wrong.');
+        map['error']?.toString() ?? 'Something went wrong.',
+      );
     }
     return map;
   }
@@ -87,8 +88,12 @@ class PartListsRepository {
   /// One of the caller's lists (SQL 84), or null when it doesn't exist or
   /// isn't theirs.
   Future<PartList?> fetchById(String id) async {
-    final res = await RpcParser.call(_client, 'inventory_get_part_list',
-        params: {'p_id': id}, locatious: 'PartListsRepository.fetchById');
+    final res = await RpcParser.call(
+      _client,
+      'inventory_get_part_list',
+      params: {'p_id': id},
+      locatious: 'PartListsRepository.fetchById',
+    );
     if (res.isNotFound) {
       _known.remove(id);
       return null;
@@ -106,16 +111,22 @@ class PartListsRepository {
   /// Creates the list when [PartList.id] is null, otherwise updates it.
   /// Returns the stored version (canonical ids, server timestamps).
   Future<PartList> save(PartList list) async {
-    final res = _ok(await _client.rpc('inventory_save_part_list', params: {
-      'p_name': list.name,
-      'p_kind': list.kind.toJson(),
-      'p_parts': list.partsJson,
-      'p_id': list.id,
-      // Deck kits (sql/93); ignored for the other kinds.
-      if (list.kind == PartListKind.deck) 'p_decks': list.decksJson,
-    }));
-    final saved =
-        PartList.fromJson(Map<String, dynamic>.from(res['item'] as Map));
+    final res = _ok(
+      await _client.rpc(
+        'inventory_save_part_list',
+        params: {
+          'p_name': list.name,
+          'p_kind': list.kind.toJson(),
+          'p_parts': list.partsJson,
+          'p_id': list.id,
+          // Deck kits (sql/93); ignored for the other kinds.
+          if (list.kind == PartListKind.deck) 'p_decks': list.decksJson,
+        },
+      ),
+    );
+    final saved = PartList.fromJson(
+      Map<String, dynamic>.from(res['item'] as Map),
+    );
     if (saved.id != null) _known[saved.id!] = saved;
     _changes.add(PartListSaved(saved));
     return saved;
@@ -132,13 +143,18 @@ class PartListsRepository {
   /// entry-fee call.
   Future<void> applyToTournament(String tournamentId, PartList? rules) async {
     final name = rules?.name.trim() ?? '';
-    _ok(await _client.rpc('tournaments_set_part_rules', params: {
-      'p_tournament_id': tournamentId,
-      'p_kind': rules?.kind.toJson(),
-      'p_parts': rules?.partsJson,
-      'p_name': name.isEmpty ? null : name,
-      'p_source_list_id': rules?.id,
-    }));
+    _ok(
+      await _client.rpc(
+        'tournaments_set_part_rules',
+        params: {
+          'p_tournament_id': tournamentId,
+          'p_kind': rules?.kind.toJson(),
+          'p_parts': rules?.partsJson,
+          'p_name': name.isEmpty ? null : name,
+          'p_source_list_id': rules?.id,
+        },
+      ),
+    );
   }
 
   /// Copies an organiser kit (parts pool or deck kit) onto the tournament,
@@ -146,21 +162,31 @@ class PartListsRepository {
   /// deck kit must match the tournament's combos per blader.
   Future<void> applyOrganizerKit(String tournamentId, PartList? kit) async {
     final name = kit?.name.trim() ?? '';
-    _ok(await _client.rpc('tournaments_set_organizer_kit', params: {
-      'p_tournament_id': tournamentId,
-      'p_kind': kit?.kind.toJson(),
-      'p_parts':
-          kit == null || kit.kind == PartListKind.deck ? null : kit.partsJson,
-      'p_decks': kit?.kind == PartListKind.deck ? kit!.decksJson : null,
-      'p_name': name.isEmpty ? null : name,
-      'p_source_list_id': kit?.id,
-    }));
+    _ok(
+      await _client.rpc(
+        'tournaments_set_organizer_kit',
+        params: {
+          'p_tournament_id': tournamentId,
+          'p_kind': kit?.kind.toJson(),
+          'p_parts': kit == null || kit.kind == PartListKind.deck
+              ? null
+              : kit.partsJson,
+          'p_decks': kit?.kind == PartListKind.deck ? kit!.decksJson : null,
+          'p_name': name.isEmpty ? null : name,
+          'p_source_list_id': kit?.id,
+        },
+      ),
+    );
   }
 
   /// The tournament's part rules and organiser kit (sql/93).
   Future<TournamentKits> kitsOf(String tournamentId) async {
-    final res = _ok(await _client.rpc('tournaments_get_kits',
-        params: {'p_tournament_id': tournamentId}));
+    final res = _ok(
+      await _client.rpc(
+        'tournaments_get_kits',
+        params: {'p_tournament_id': tournamentId},
+      ),
+    );
     final d = Map<String, dynamic>.from((res['data'] as Map?) ?? const {});
     PartList? read(Object? v) =>
         v is Map ? PartList.fromJson(Map<String, dynamic>.from(v)) : null;
@@ -173,13 +199,20 @@ class PartListsRepository {
   }
 
   /// The most-winning parts (for a ban list or a pool) from real results.
-  Future<List<MetaPart>> metaParts(
-      {bool yearly = false, int limit = 20}) async {
-    final res = _ok(await _client.rpc('inventory_meta_picks', params: {
-      'p_what': 'parts',
-      'p_period': yearly ? 'yearly' : 'monthly',
-      'p_limit': limit,
-    }));
+  Future<List<MetaPart>> metaParts({
+    bool yearly = false,
+    int limit = 20,
+  }) async {
+    final res = _ok(
+      await _client.rpc(
+        'inventory_meta_picks',
+        params: {
+          'p_what': 'parts',
+          'p_period': yearly ? 'yearly' : 'monthly',
+          'p_limit': limit,
+        },
+      ),
+    );
     return [
       for (final r in (res['data'] as List? ?? const []))
         if (r is Map)
@@ -193,13 +226,20 @@ class PartListsRepository {
   }
 
   /// The most-winning combos (to start a deck kit) from real results.
-  Future<List<MetaCombo>> metaCombos(
-      {bool yearly = false, int limit = 20}) async {
-    final res = _ok(await _client.rpc('inventory_meta_picks', params: {
-      'p_what': 'combos',
-      'p_period': yearly ? 'yearly' : 'monthly',
-      'p_limit': limit,
-    }));
+  Future<List<MetaCombo>> metaCombos({
+    bool yearly = false,
+    int limit = 20,
+  }) async {
+    final res = _ok(
+      await _client.rpc(
+        'inventory_meta_picks',
+        params: {
+          'p_what': 'combos',
+          'p_period': yearly ? 'yearly' : 'monthly',
+          'p_limit': limit,
+        },
+      ),
+    );
     return [
       for (final r in (res['data'] as List? ?? const []))
         if (r is Map && r['combo'] is Map)
@@ -230,14 +270,22 @@ class TournamentKits extends Equatable {
   final bool organizerDecks;
 
   @override
-  List<Object?> get props =>
-      [partRules, organizerKit, combosPerPlayer, organizerDecks];
+  List<Object?> get props => [
+    partRules,
+    organizerKit,
+    combosPerPlayer,
+    organizerDecks,
+  ];
 }
 
 /// A part that wins a lot this month / year.
 class MetaPart extends Equatable {
-  const MetaPart(this.ref,
-      {required this.wins, required this.games, required this.winRate});
+  const MetaPart(
+    this.ref, {
+    required this.wins,
+    required this.games,
+    required this.winRate,
+  });
 
   final PartRef ref;
   final int wins;
@@ -250,8 +298,12 @@ class MetaPart extends Equatable {
 
 /// A combo that wins a lot this month / year.
 class MetaCombo extends Equatable {
-  const MetaCombo(this.combo,
-      {required this.wins, required this.games, required this.winRate});
+  const MetaCombo(
+    this.combo, {
+    required this.wins,
+    required this.games,
+    required this.winRate,
+  });
 
   final Map<String, String> combo;
   final int wins;
@@ -294,18 +346,20 @@ class PartListsCubit extends Cubit<PartListsState> {
   void _apply(PartListChange change) {
     final lists = switch (change) {
       PartListSaved(:final list) => [
-          list,
-          ...state.lists.where((l) => l.id != list.id),
-        ],
+        list,
+        ...state.lists.where((l) => l.id != list.id),
+      ],
       PartListDeleted(:final id) =>
         state.lists.where((l) => l.id != id).toList(),
     };
-    emit(PartListsState(
-      loading: state.loading,
-      saving: state.saving,
-      lists: lists,
-      error: state.error,
-    ));
+    emit(
+      PartListsState(
+        loading: state.loading,
+        saving: state.saving,
+        lists: lists,
+        error: state.error,
+      ),
+    );
   }
 
   @override
@@ -329,10 +383,11 @@ class PartListsCubit extends Cubit<PartListsState> {
     emit(PartListsState(saving: true, lists: state.lists));
     try {
       final saved = await _repo.save(list);
-      emit(PartListsState(lists: [
-        saved,
-        ...state.lists.where((l) => l.id != saved.id),
-      ]));
+      emit(
+        PartListsState(
+          lists: [saved, ...state.lists.where((l) => l.id != saved.id)],
+        ),
+      );
       return saved;
     } catch (e) {
       emit(PartListsState(lists: state.lists, error: _message(e)));
@@ -344,7 +399,8 @@ class PartListsCubit extends Cubit<PartListsState> {
     try {
       await _repo.delete(id);
       emit(
-          PartListsState(lists: state.lists.where((l) => l.id != id).toList()));
+        PartListsState(lists: state.lists.where((l) => l.id != id).toList()),
+      );
       return true;
     } catch (e) {
       emit(PartListsState(lists: state.lists, error: _message(e)));

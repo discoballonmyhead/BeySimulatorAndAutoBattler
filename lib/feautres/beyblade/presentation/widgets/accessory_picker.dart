@@ -1,8 +1,8 @@
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/domain/repositories/beyblade_data_repo.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/repositories/beyblade_data_repo.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
 import 'package:flutter/material.dart';
 
 // Catalog accessories (stadiums, launchers, grips ...), shared by every
@@ -50,12 +50,13 @@ class AccessoryCache {
     }
   }
 
-  static Future<List<Accessory>> ofType(AccessoryType type,
-          {bool refresh = false}) async =>
-      [
-        for (final a in await all(refresh: refresh))
-          if (a.accessoryType == type) a,
-      ];
+  static Future<List<Accessory>> ofType(
+    AccessoryType type, {
+    bool refresh = false,
+  }) async => [
+    for (final a in await all(refresh: refresh))
+      if (a.accessoryType == type) a,
+  ];
 
   static Future<Accessory?> byId(String dataId) async {
     for (final a in await all()) {
@@ -66,27 +67,31 @@ class AccessoryCache {
 }
 
 String accessoryTypeLabel(AccessoryType t) => switch (t) {
-      AccessoryType.stadium => 'Stadium',
-      AccessoryType.launcher => 'Launcher',
-      AccessoryType.grip => 'Grip',
-      AccessoryType.deckBox => 'Deck box',
-      AccessoryType.battlePass => 'Battle pass',
-      AccessoryType.unknown => 'Accessory',
-    };
+  AccessoryType.stadium => 'Stadium',
+  AccessoryType.launcher => 'Launcher',
+  AccessoryType.grip => 'Grip',
+  AccessoryType.deckBox => 'Deck box',
+  AccessoryType.battlePass => 'Battle pass',
+  AccessoryType.unknown => 'Accessory',
+};
 
 IconData accessoryTypeIcon(AccessoryType t) => switch (t) {
-      AccessoryType.stadium => Icons.stadium_outlined,
-      AccessoryType.launcher => Icons.rocket_launch_outlined,
-      AccessoryType.grip => Icons.back_hand_outlined,
-      AccessoryType.deckBox => Icons.inventory_2_outlined,
-      AccessoryType.battlePass => Icons.speed_outlined,
-      AccessoryType.unknown => Icons.category_outlined,
-    };
+  AccessoryType.stadium => Icons.stadium_outlined,
+  AccessoryType.launcher => Icons.rocket_launch_outlined,
+  AccessoryType.grip => Icons.back_hand_outlined,
+  AccessoryType.deckBox => Icons.inventory_2_outlined,
+  AccessoryType.battlePass => Icons.speed_outlined,
+  AccessoryType.unknown => Icons.category_outlined,
+};
 
 /// Small image of an accessory, or its type icon when it has none.
 class AccessoryThumb extends StatelessWidget {
-  const AccessoryThumb(
-      {super.key, required this.accessory, required this.type, this.size = 40});
+  const AccessoryThumb({
+    super.key,
+    required this.accessory,
+    required this.type,
+    this.size = 40,
+  });
 
   final Accessory? accessory;
   final AccessoryType type;
@@ -99,8 +104,10 @@ class AccessoryThumb extends StatelessWidget {
         ? SizedBox(
             width: size,
             height: size,
-            child: Icon(accessoryTypeIcon(type),
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+            child: Icon(
+              accessoryTypeIcon(type),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           )
         : PartImageThumb(imageUrl: url, size: size, scale: 1);
   }
@@ -129,30 +136,32 @@ class AccessoryPickerSheet extends StatefulWidget {
     required String title,
     String? selectedId,
     String noneLabel = 'None / not tracked',
-  }) =>
-      showModalBottomSheet<AccessoryChoice>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        constraints: const BoxConstraints(maxWidth: 720),
-        builder: (_) => FractionallySizedBox(
-          heightFactor: 0.8,
-          child: AccessoryPickerSheet(
-              type: type,
-              title: title,
-              selectedId: selectedId,
-              noneLabel: noneLabel),
-        ),
-      );
+  }) => showModalBottomSheet<AccessoryChoice>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 720),
+    builder: (_) => FractionallySizedBox(
+      heightFactor: 0.8,
+      child: AccessoryPickerSheet(
+        type: type,
+        title: title,
+        selectedId: selectedId,
+        noneLabel: noneLabel,
+      ),
+    ),
+  );
 
   @override
   State<AccessoryPickerSheet> createState() => _AccessoryPickerSheetState();
 }
 
 class _AccessoryPickerSheetState extends State<AccessoryPickerSheet> {
-  late Future<List<Accessory>> _items =
-      AccessoryCache.ofType(widget.type, refresh: true);
+  late Future<List<Accessory>> _items = AccessoryCache.ofType(
+    widget.type,
+    refresh: true,
+  );
   String _query = '';
 
   @override
@@ -181,8 +190,12 @@ class _AccessoryPickerSheetState extends State<AccessoryPickerSheet> {
                 if (snap.hasError) {
                   return Center(
                     child: TextButton.icon(
-                      onPressed: () => setState(() => _items =
-                          AccessoryCache.ofType(widget.type, refresh: true)),
+                      onPressed: () => setState(
+                        () => _items = AccessoryCache.ofType(
+                          widget.type,
+                          refresh: true,
+                        ),
+                      ),
                       icon: const Icon(Icons.refresh),
                       label: const Text('Couldn’t load the catalog. Retry'),
                     ),
@@ -206,8 +219,9 @@ class _AccessoryPickerSheetState extends State<AccessoryPickerSheet> {
                       leading: const Icon(Icons.block),
                       title: Text(widget.noneLabel),
                       selected: widget.selectedId == null,
-                      onTap: () => Navigator.of(context)
-                          .pop(const AccessoryChoice(null)),
+                      onTap: () =>
+                          Navigator.of(context)
+                              .pop(const AccessoryChoice(null)),
                     ),
                     if (list.isEmpty)
                       Padding(
@@ -215,8 +229,8 @@ class _AccessoryPickerSheetState extends State<AccessoryPickerSheet> {
                         child: Text(
                           snap.data!.isEmpty
                               ? 'No ${accessoryTypeLabel(widget.type).toLowerCase()}s '
-                                  'in your catalog yet. Sync the catalog in '
-                                  'Settings → Beyblade data.'
+                                    'in your catalog yet. Sync the catalog in '
+                                    'Settings → Beyblade data.'
                               : 'Nothing matches “$_query”.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: cs.onSurfaceVariant),
@@ -224,21 +238,26 @@ class _AccessoryPickerSheetState extends State<AccessoryPickerSheet> {
                       ),
                     for (final a in list)
                       ListTile(
-                        leading:
-                            AccessoryThumb(accessory: a, type: a.accessoryType),
+                        leading: AccessoryThumb(
+                          accessory: a,
+                          type: a.accessoryType,
+                        ),
                         title: Text(a.name),
-                        subtitle: Text([
-                          a.manufacturer,
-                          if (a.subType != null && a.subType!.isNotEmpty)
-                            a.subType!,
-                          a.hobbyGeneration,
-                        ].where((x) => x.isNotEmpty).join(' · ')),
+                        subtitle: Text(
+                          [
+                            a.manufacturer,
+                            if (a.subType != null && a.subType!.isNotEmpty)
+                              a.subType!,
+                            a.hobbyGeneration,
+                          ].where((x) => x.isNotEmpty).join(' · '),
+                        ),
                         selected: a.dataId == widget.selectedId,
                         trailing: a.dataId == widget.selectedId
                             ? Icon(Icons.check, color: cs.primary)
                             : null,
-                        onTap: () => Navigator.of(context)
-                            .pop(AccessoryChoice(a.dataId)),
+                        onTap: () =>
+                            Navigator.of(context)
+                                .pop(AccessoryChoice(a.dataId)),
                       ),
                     const SizedBox(height: 24),
                   ],
@@ -255,8 +274,12 @@ class _AccessoryPickerSheetState extends State<AccessoryPickerSheet> {
 /// An accessory's name from its data id ([fallback] while loading or when
 /// the id isn't in the catalog).
 class AccessoryName extends StatelessWidget {
-  const AccessoryName(
-      {super.key, required this.dataId, this.fallback = '—', this.style});
+  const AccessoryName({
+    super.key,
+    required this.dataId,
+    this.fallback = '—',
+    this.style,
+  });
 
   final String? dataId;
   final String fallback;
@@ -266,8 +289,12 @@ class AccessoryName extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = dataId;
     if (id == null) {
-      return Text(fallback,
-          style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+      return Text(
+        fallback,
+        style: style,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
     }
     return FutureBuilder<Accessory?>(
       future: AccessoryCache.byId(id),
@@ -308,8 +335,13 @@ class AccessoryField extends StatelessWidget {
   final String hint;
 
   Future<void> _pick(BuildContext context) async {
-    final c = await AccessoryPickerSheet.show(context,
-        type: type, title: title, selectedId: value, noneLabel: noneLabel);
+    final c = await AccessoryPickerSheet.show(
+      context,
+      type: type,
+      title: title,
+      selectedId: value,
+      noneLabel: noneLabel,
+    );
     if (c != null) onChanged(c.dataId);
   }
 
@@ -339,8 +371,10 @@ class AccessoryField extends StatelessWidget {
                   fallback: noneLabel,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                Text(hint,
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                Text(
+                  hint,
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                ),
               ],
             ),
           ),

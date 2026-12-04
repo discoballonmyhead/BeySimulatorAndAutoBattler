@@ -1,11 +1,11 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/theme/app_theme.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/paged_list_view.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/resolved_minified_bey_tile.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/theme/app_theme.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/cubit/combo_decks_paged_cubit/combo_decks_paged_cubit.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/paged_list_view.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/resolved_minified_bey_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -90,7 +90,8 @@ class _ComboPickerPageState extends State<ComboPickerPage> {
       backgroundColor: cs.surface,
       appBar: AppBar(
         title: Text(
-            TrTokens.selectCombosTitleFormat.trArgs(['${_picked.length}'])),
+          TrTokens.selectCombosTitleFormat.trArgs(['${_picked.length}']),
+        ),
         actions: [
           TextButton(
             onPressed: _ready ? _done : null,
@@ -115,8 +116,10 @@ class _ComboPickerPageState extends State<ComboPickerPage> {
             empty: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(TrTokens.noCombosCreatedTxt.tr,
-                    textAlign: TextAlign.center),
+                child: Text(
+                  TrTokens.noCombosCreatedTxt.tr,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
             itemBuilder: (context, combo) {
@@ -178,14 +181,20 @@ class _PickedBar extends StatelessWidget {
                   avatar: CircleAvatar(
                     radius: 10,
                     backgroundColor: cs.primary,
-                    child: Text('${i + 1}',
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: cs.onPrimary)),
+                    child: Text(
+                      '${i + 1}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: cs.onPrimary,
+                      ),
+                    ),
                   ),
-                  label: Text(picked[i].name,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  label: Text(
+                    picked[i].name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   onDeleted: () => onRemove(picked[i]),
                   deleteButtonTooltipMessage: TrTokens.removeTxt.tr,
                 ),
@@ -255,9 +264,7 @@ class _PickTile extends StatelessWidget {
                 onTap: enabled ? onTap : null,
                 customBorder: shape,
                 child: AbsorbPointer(
-                  child: ResolvedMinifiedBeyTile(
-                    loadout: combo.loadout,
-                  ),
+                  child: ResolvedMinifiedBeyTile(loadout: combo.loadout),
                 ),
               ),
               Positioned(
@@ -265,8 +272,10 @@ class _PickTile extends StatelessWidget {
                 left: 8,
                 child: IgnorePointer(
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: ShapeDecoration(
                       color: Colors.black54,
                       shape: ChamferBorder.tab(cut: 6), // Matches mini-chamfer

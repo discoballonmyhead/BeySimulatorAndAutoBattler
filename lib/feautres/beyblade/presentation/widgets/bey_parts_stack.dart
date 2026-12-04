@@ -1,6 +1,6 @@
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/part_image_thumb.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/resolved_bey_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/part_image_thumb.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/resolved_bey_thumb.dart';
 import 'package:flutter/material.dart';
 
 // =============================================================================
@@ -92,11 +92,7 @@ class BeyPartsStack extends StatelessWidget {
 /// left (blade first), each one tucked a little under the one before. No
 /// animation: made for lists, such as a match's round history.
 class BeyPartsStrip extends StatelessWidget {
-  const BeyPartsStrip({
-    super.key,
-    required this.loadout,
-    this.partSize = 20,
-  });
+  const BeyPartsStrip({super.key, required this.loadout, this.partSize = 20});
 
   final BeybladeLoadout loadout;
 
@@ -183,7 +179,8 @@ class _AnimatedPartColumnState extends State<_AnimatedPartColumn>
 
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: _slide +
+    duration:
+        _slide +
         _stagger * (widget.parts.isEmpty ? 0 : widget.parts.length - 1),
   );
 
@@ -211,8 +208,11 @@ class _AnimatedPartColumnState extends State<_AnimatedPartColumn>
     final end = ((_stagger.inMilliseconds * i) + _slide.inMilliseconds) / total;
     return CurvedAnimation(
       parent: _ctrl,
-      curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0),
-          curve: Curves.easeOutCubic),
+      curve: Interval(
+        start.clamp(0.0, 1.0),
+        end.clamp(0.0, 1.0),
+        curve: Curves.easeOutCubic,
+      ),
     );
   }
 
@@ -277,8 +277,10 @@ class _SlideInPart extends StatelessWidget {
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position: Tween<Offset>(begin: Offset(dx, 0), end: Offset.zero)
-            .animate(animation),
+        position: Tween<Offset>(
+          begin: Offset(dx, 0),
+          end: Offset.zero,
+        ).animate(animation),
         child: child,
       ),
     );

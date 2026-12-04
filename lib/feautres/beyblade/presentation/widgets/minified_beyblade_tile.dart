@@ -1,6 +1,6 @@
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
 import 'package:flutter/material.dart';
 
 import 'part_image_thumb.dart';
@@ -27,11 +27,12 @@ import 'part_image_thumb.dart';
 /// initialLoadout for a filled one — the caller decides which), omit it
 /// for a purely static display context.
 class MinifiedBeybladeTile extends StatelessWidget {
-  const MinifiedBeybladeTile(
-      {super.key,
-      required this.beyblade,
-      this.onTap,
-      this.emptyLabel = 'Empty slot'});
+  const MinifiedBeybladeTile({
+    super.key,
+    required this.beyblade,
+    this.onTap,
+    this.emptyLabel = 'Empty slot',
+  });
 
   final Beyblade? beyblade;
   final VoidCallback? onTap;
@@ -67,11 +68,11 @@ class _EmptySlotContent extends StatelessWidget {
         children: [
           Icon(Icons.add_circle_outline, size: 32, color: cs.onSurfaceVariant),
           SizedBox(height: rc.sm),
-          Text(label,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: cs.onSurfaceVariant)),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: cs.onSurfaceVariant),
+          ),
         ],
       ),
     );
@@ -105,8 +106,10 @@ class _FilledContent extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Text('${beyblade.totalMass.toStringAsFixed(1)}g',
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              Text(
+                '${beyblade.totalMass.toStringAsFixed(1)}g',
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
               SizedBox(width: rc.sm),
               LegalityBadge(legality: beyblade.legality),
             ],
@@ -229,10 +232,7 @@ class _FilledContent extends StatelessWidget {
 /// The actual grid + connector geometry. 3 columns, however many rows
 /// [parts] needs. Supports a staggered slide-in unveil animation piece by piece.
 class _ConnectedPartsGrid extends StatefulWidget {
-  const _ConnectedPartsGrid({
-    required this.parts,
-    this.animate = true,
-  });
+  const _ConnectedPartsGrid({required this.parts, this.animate = true});
 
   final List<BeybladePart> parts;
   final bool animate;
@@ -257,10 +257,7 @@ class _ConnectedPartsGridState extends State<_ConnectedPartsGrid>
         ? duration + (stagger * (widget.parts.length - 1))
         : Duration.zero;
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: totalDuration,
-    );
+    _controller = AnimationController(vsync: this, duration: totalDuration);
 
     if (widget.animate) {
       _controller.forward();
@@ -315,36 +312,44 @@ class _ConnectedPartsGridState extends State<_ConnectedPartsGrid>
           final to = centerOf(i + 1);
 
           if (sameRow) {
-            connectors.add(Positioned(
-              left: from.dx + tileSize / 2,
-              top: from.dy - _lineThickness / 2,
-              width: gap,
-              height: _lineThickness,
-              child: ColoredBox(color: cs.outlineVariant),
-            ));
+            connectors.add(
+              Positioned(
+                left: from.dx + tileSize / 2,
+                top: from.dy - _lineThickness / 2,
+                width: gap,
+                height: _lineThickness,
+                child: ColoredBox(color: cs.outlineVariant),
+              ),
+            );
           } else {
             final midY = from.dy + tileSize / 2 + rowGap / 2;
-            connectors.add(Positioned(
-              left: from.dx - _lineThickness / 2,
-              top: from.dy + tileSize / 2,
-              width: _lineThickness,
-              height: rowGap / 2,
-              child: ColoredBox(color: cs.outlineVariant),
-            ));
-            connectors.add(Positioned(
-              left: from.dx < to.dx ? from.dx : to.dx,
-              top: midY - _lineThickness / 2,
-              width: (to.dx - from.dx).abs(),
-              height: _lineThickness,
-              child: ColoredBox(color: cs.outlineVariant),
-            ));
-            connectors.add(Positioned(
-              left: to.dx - _lineThickness / 2,
-              top: midY,
-              width: _lineThickness,
-              height: rowGap / 2,
-              child: ColoredBox(color: cs.outlineVariant),
-            ));
+            connectors.add(
+              Positioned(
+                left: from.dx - _lineThickness / 2,
+                top: from.dy + tileSize / 2,
+                width: _lineThickness,
+                height: rowGap / 2,
+                child: ColoredBox(color: cs.outlineVariant),
+              ),
+            );
+            connectors.add(
+              Positioned(
+                left: from.dx < to.dx ? from.dx : to.dx,
+                top: midY - _lineThickness / 2,
+                width: (to.dx - from.dx).abs(),
+                height: _lineThickness,
+                child: ColoredBox(color: cs.outlineVariant),
+              ),
+            );
+            connectors.add(
+              Positioned(
+                left: to.dx - _lineThickness / 2,
+                top: midY,
+                width: _lineThickness,
+                height: rowGap / 2,
+                child: ColoredBox(color: cs.outlineVariant),
+              ),
+            );
           }
         }
 
@@ -388,8 +393,11 @@ class _ConnectedPartsGridState extends State<_ConnectedPartsGrid>
 
                   final curvedAnim = CurvedAnimation(
                     parent: _controller,
-                    curve: Interval(startInterval, endInterval,
-                        curve: Curves.easeOutCubic),
+                    curve: Interval(
+                      startInterval,
+                      endInterval,
+                      curve: Curves.easeOutCubic,
+                    ),
                   );
 
                   return [
@@ -401,15 +409,20 @@ class _ConnectedPartsGridState extends State<_ConnectedPartsGrid>
                       child: SlideTransition(
                         position: Tween<Offset>(
                           begin: const Offset(
-                              -0.3, 0), // Slide in from left to right
+                            -0.3,
+                            0,
+                          ), // Slide in from left to right
                           end: Offset.zero,
                         ).animate(curvedAnim),
                         child: FadeTransition(
-                          opacity: Tween<double>(begin: 0.0, end: 1.0)
-                              .animate(curvedAnim),
+                          opacity: Tween<double>(
+                            begin: 0.0,
+                            end: 1.0,
+                          ).animate(curvedAnim),
                           child: ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(rc.borderRadius / 2),
+                            borderRadius: BorderRadius.circular(
+                              rc.borderRadius / 2,
+                            ),
                             child: PartImageThumb(
                               imageUrl: preferredThumbUrl(widget.parts[i]),
                               size: tileSize,

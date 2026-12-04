@@ -23,9 +23,9 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:clasher_st/core/image_provider/local_image_provider_io.dart';
-import 'package:clasher_st/core/responsive/responsive_provider.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/core/image_provider/local_image_provider_io.dart';
+import 'package:beyblade_simulator/core/responsive/responsive_provider.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -74,8 +74,11 @@ ImageProvider? beyImageProvider(String? source) {
 ///
 /// [compact] is for lists and grids; pass false for a hero or detail view where
 /// the full-resolution image is worth the bytes.
-String? preferredImageSource(String? minified, String? full,
-    {bool compact = true}) {
+String? preferredImageSource(
+  String? minified,
+  String? full, {
+  bool compact = true,
+}) {
   if (isDownloadedAsset(minified)) return minified;
   if (isDownloadedAsset(full)) return full;
 
@@ -90,21 +93,26 @@ String? preferredImageSource(String? minified, String? full,
 }
 
 /// Which image a context should use for a part.
-String? preferredThumbUrl(BeybladePart? part,
-        {bool compact = true}) =>
+String? preferredThumbUrl(BeybladePart? part, {bool compact = true}) =>
     part == null
-        ? null
-        : preferredImageSource(part.minifiedImageUrl, part.imageUrl,
-            compact: compact);
+    ? null
+    : preferredImageSource(
+        part.minifiedImageUrl,
+        part.imageUrl,
+        compact: compact,
+      );
 
 /// Products carry the same pair under different names, and had the same bug:
 /// `minifiedBoxImageUrl ?? boxImageUrl` picks a remote minified box shot over a
 /// downloaded full-size one.
 String? preferredProductThumbUrl(Product? product, {bool compact = true}) =>
     product == null
-        ? null
-        : preferredImageSource(product.minifiedBoxImageUrl, product.boxImageUrl,
-            compact: compact);
+    ? null
+    : preferredImageSource(
+        product.minifiedBoxImageUrl,
+        product.boxImageUrl,
+        compact: compact,
+      );
 
 /// Accessories only have the one image, so there is nothing to choose between —
 /// this exists so call sites don't have to special-case the third type.
@@ -117,8 +125,8 @@ String? preferredAccessoryThumbUrl(Accessory? accessory) => accessory?.imageUrl;
 double imageScaleFor(BeybladePart? part) => part is Bit
     ? 0.6
     : part is Ratchet
-        ? 0.8
-        : 1.0;
+    ? 0.8
+    : 1.0;
 
 // ── The thumb ────────────────────────────────────────────────────────────────
 
@@ -183,13 +191,19 @@ class PartImageThumb extends StatelessWidget {
                 duration: const Duration(milliseconds: 220),
                 child: frame == null
                     ? _Placeholder(
-                        size: size, radius: radius, background: background)
+                        size: size,
+                        radius: radius,
+                        background: background,
+                      )
                     : child,
               );
             },
 
             errorBuilder: (context, error, stack) => _Placeholder(
-                size: size, radius: radius, background: background),
+              size: size,
+              radius: radius,
+              background: background,
+            ),
           ),
         ),
       ),
@@ -199,7 +213,11 @@ class PartImageThumb extends StatelessWidget {
   Widget _scaled(Widget child) => scale < 1.0
       ? Center(
           child: FractionallySizedBox(
-              widthFactor: scale, heightFactor: scale, child: child))
+            widthFactor: scale,
+            heightFactor: scale,
+            child: child,
+          ),
+        )
       : child;
 }
 
@@ -239,50 +257,50 @@ class _Placeholder extends StatelessWidget {
 /// (not duplicated per-file) so detail_page.dart and wishlist_page.dart
 /// can't drift into showing different labels for the same key.
 String displayLabelForPartType(String partTypeKey) => switch (partTypeKey) {
-      'blades' => 'Blade',
-      'ratchets' => 'Ratchet',
-      'bits' => 'Bit',
-      'lockChips' => 'Lock Chip',
-      'overBlades' => 'Over Blade',
-      'metalBlades' => 'Metal Blade',
-      'mainBlades' => 'Main Blade',
-      'assistBlades' => 'Assist Blade',
-      // Not sheet part-types, but the collection groups items by these
-      // same keys, so they belong in the one label function rather than
-      // in a second lookup that could disagree with this one.
-      'products' => 'Product',
-      'accessories' => 'Accessory',
-      _ => partTypeKey,
-    };
+  'blades' => 'Blade',
+  'ratchets' => 'Ratchet',
+  'bits' => 'Bit',
+  'lockChips' => 'Lock Chip',
+  'overBlades' => 'Over Blade',
+  'metalBlades' => 'Metal Blade',
+  'mainBlades' => 'Main Blade',
+  'assistBlades' => 'Assist Blade',
+  // Not sheet part-types, but the collection groups items by these
+  // same keys, so they belong in the one label function rather than
+  // in a second lookup that could disagree with this one.
+  'products' => 'Product',
+  'accessories' => 'Accessory',
+  _ => partTypeKey,
+};
 
 /// The sheet short key for a resolved BeybladePart instance -- needed
 /// anywhere a part must be referenced by (type, dataId) rather than
 /// passed as a live object.
 String partTypeKeyFor(BeybladePart part) => switch (part) {
-      Blade _ => 'blades',
-      Ratchet _ => 'ratchets',
-      Bit _ => 'bits',
-      LockChip _ => 'lockChips',
-      OverBlade _ => 'overBlades',
-      MetalBlade _ => 'metalBlades',
-      MainBlade _ => 'mainBlades',
-      AssistBlade _ => 'assistBlades',
-      _ => 'unknown',
-    };
+  Blade _ => 'blades',
+  Ratchet _ => 'ratchets',
+  Bit _ => 'bits',
+  LockChip _ => 'lockChips',
+  OverBlade _ => 'overBlades',
+  MetalBlade _ => 'metalBlades',
+  MainBlade _ => 'mainBlades',
+  AssistBlade _ => 'assistBlades',
+  _ => 'unknown',
+};
 
 /// Icon for a collection group key. Lives beside displayLabelForPartType
 /// so the icon and the label for a given key can't drift apart across
 /// the home summary, the collection grid and the filter sheet.
 IconData iconForGroupKey(String groupKey) => switch (groupKey) {
-      'blades' => Icons.change_history,
-      'ratchets' => Icons.settings,
-      'bits' => Icons.circle_outlined,
-      'lockChips' => Icons.lock_outline,
-      'overBlades' => Icons.layers_outlined,
-      'metalBlades' => Icons.layers,
-      'mainBlades' => Icons.hexagon_outlined,
-      'assistBlades' => Icons.support_outlined,
-      'products' => Icons.inventory_2_outlined,
-      'accessories' => Icons.category_outlined,
-      _ => Icons.help_outline,
-    };
+  'blades' => Icons.change_history,
+  'ratchets' => Icons.settings,
+  'bits' => Icons.circle_outlined,
+  'lockChips' => Icons.lock_outline,
+  'overBlades' => Icons.layers_outlined,
+  'metalBlades' => Icons.layers,
+  'mainBlades' => Icons.hexagon_outlined,
+  'assistBlades' => Icons.support_outlined,
+  'products' => Icons.inventory_2_outlined,
+  'accessories' => Icons.category_outlined,
+  _ => Icons.help_outline,
+};

@@ -1,13 +1,13 @@
-import 'package:clasher_st/core/constants/trc_constant_tokens.dart';
-import 'package:clasher_st/core/init_injection/injection.dart';
-import 'package:clasher_st/core/responsive/responsive.dart';
-import 'package:clasher_st/core/services/translation/translation_helper.dart';
-import 'package:clasher_st/core/widgets/app_beyblade_loading_indicator.dart';
-import 'package:clasher_st/core/widgets/app_info_chip.dart';
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/utils/catalog_randomizer.dart';
-import 'package:clasher_st/features/beyblade/utils/deck_randomizer.dart';
+import 'package:beyblade_simulator/core/constants/trc_constant_tokens.dart';
+import 'package:beyblade_simulator/core/init_injection/injection.dart';
+import 'package:beyblade_simulator/core/responsive/responsive.dart';
+import 'package:beyblade_simulator/core/services/translation/translation_helper.dart';
+import 'package:beyblade_simulator/core/widgets/app_beyblade_loading_indicator.dart';
+import 'package:beyblade_simulator/core/widgets/app_info_chip.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/utils/catalog_randomizer.dart';
+import 'package:beyblade_simulator/features/beyblade/utils/deck_randomizer.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
@@ -57,12 +57,11 @@ class RandomizerChoice extends Equatable {
     RandomSource? source,
     RandomBuildFilter? filter,
     bool? uniqueParts,
-  }) =>
-      RandomizerChoice(
-        source: source ?? this.source,
-        filter: filter ?? this.filter,
-        uniqueParts: uniqueParts ?? this.uniqueParts,
-      );
+  }) => RandomizerChoice(
+    source: source ?? this.source,
+    filter: filter ?? this.filter,
+    uniqueParts: uniqueParts ?? this.uniqueParts,
+  );
 
   @override
   List<Object?> get props => [source, filter, uniqueParts];
@@ -73,7 +72,7 @@ class RandomizerChoice extends Equatable {
 /// catalog load. A failed load is forgotten so the next roll retries.
 class RandomDeckRoller {
   RandomDeckRoller([CatalogRandomizer? randomizer])
-      : _randomizer = randomizer ?? sl<CatalogRandomizer>();
+    : _randomizer = randomizer ?? sl<CatalogRandomizer>();
 
   final CatalogRandomizer _randomizer;
   Future<RandomizerSession>? _session;
@@ -95,9 +94,10 @@ class RandomDeckRoller {
     List<Combo> savedCombos = const [],
   }) async {
     if (choice.source == RandomSource.savedCombos) {
-      return DeckRandomizer.pickDistinct(savedCombos, count)
-          ?.map((c) => c.loadout)
-          .toList();
+      return DeckRandomizer.pickDistinct(
+        savedCombos,
+        count,
+      )?.map((c) => c.loadout).toList();
     }
     final s = await session();
     return s.deck(count, choice.filter, uniqueParts: choice.uniqueParts);
@@ -204,7 +204,11 @@ class _RandomizerSheetState extends State<RandomizerSheet> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          rc.horizontalPadding, 0, rc.horizontalPadding, rc.md),
+        rc.horizontalPadding,
+        0,
+        rc.horizontalPadding,
+        rc.md,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,8 +227,11 @@ class _RandomizerSheetState extends State<RandomizerSheet> {
             onChanged: (v) =>
                 setState(() => _choice = _choice.copyWith(source: v)),
             options: [
-              HoloOption(RandomSource.catalog, TrTokens.catalogSource.tr,
-                  icon: Icons.dataset_outlined),
+              HoloOption(
+                RandomSource.catalog,
+                TrTokens.catalogSource.tr,
+                icon: Icons.dataset_outlined,
+              ),
               HoloOption(
                 RandomSource.savedCombos,
                 TrTokens.myCombosSource.tr,
@@ -265,24 +272,35 @@ class _RandomizerSheetState extends State<RandomizerSheet> {
                   return _CatalogFilters(
                     facets: session.facets,
                     choice: _choice,
-                    feasible: session.deck(widget.beyCount, _choice.filter,
-                            uniqueParts: _choice.uniqueParts) !=
+                    feasible:
+                        session.deck(
+                          widget.beyCount,
+                          _choice.filter,
+                          uniqueParts: _choice.uniqueParts,
+                        ) !=
                         null,
                     beyCount: widget.beyCount,
-                    onGeneration: (g) => _setFilter(_choice.filter.copyWith(
+                    onGeneration: (g) => _setFilter(
+                      _choice.filter.copyWith(
                         generations: g == null
                             ? const {}
-                            : _toggle(_choice.filter.generations, g))),
-                    onManufacturer: (m) => _setFilter(_choice.filter.copyWith(
+                            : _toggle(_choice.filter.generations, g),
+                      ),
+                    ),
+                    onManufacturer: (m) => _setFilter(
+                      _choice.filter.copyWith(
                         manufacturers: m == null
                             ? const {}
-                            : _toggle(_choice.filter.manufacturers, m))),
+                            : _toggle(_choice.filter.manufacturers, m),
+                      ),
+                    ),
                     onExcludeIllegal: (v) =>
                         _setFilter(_choice.filter.copyWith(excludeIllegal: v)),
                     onAllowSeparated: (v) =>
                         _setFilter(_choice.filter.copyWith(allowSeparated: v)),
                     onUniqueParts: (v) => setState(
-                        () => _choice = _choice.copyWith(uniqueParts: v)),
+                      () => _choice = _choice.copyWith(uniqueParts: v),
+                    ),
                     onConfirm: () => Navigator.of(context).pop(_choice),
                     confirmLabel: widget.confirmLabel,
                   );
@@ -339,25 +357,27 @@ class _CatalogFilters extends StatelessWidget {
     final rc = ResponsiveProvider.config(context);
     final f = choice.filter;
 
-    Widget chips(List<String> values, Set<String> selected,
-            ValueChanged<String?> onTap) =>
-        Wrap(
-          spacing: rc.xs,
-          runSpacing: rc.xs,
-          children: [
-            FilterChip(
-              label: const Text('Any'), // Map this if needed
-              selected: selected.isEmpty,
-              onSelected: (_) => onTap(null),
-            ),
-            for (final v in values)
-              FilterChip(
-                label: Text(v),
-                selected: selected.contains(v),
-                onSelected: (_) => onTap(v),
-              ),
-          ],
-        );
+    Widget chips(
+      List<String> values,
+      Set<String> selected,
+      ValueChanged<String?> onTap,
+    ) => Wrap(
+      spacing: rc.xs,
+      runSpacing: rc.xs,
+      children: [
+        FilterChip(
+          label: const Text('Any'), // Map this if needed
+          selected: selected.isEmpty,
+          onSelected: (_) => onTap(null),
+        ),
+        for (final v in values)
+          FilterChip(
+            label: Text(v),
+            selected: selected.contains(v),
+            onSelected: (_) => onTap(v),
+          ),
+      ],
+    );
 
     return SingleChildScrollView(
       child: Column(
@@ -405,14 +425,19 @@ class _CatalogFilters extends StatelessWidget {
               padding: EdgeInsets.only(bottom: rc.sm),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded,
-                      size: 18, color: HoloTokens.of(context).warning),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    size: 18,
+                    color: HoloTokens.of(context).warning,
+                  ),
                   SizedBox(width: rc.xs),
                   Expanded(
                     child: Text(
                       TrTokens.tooFewPartsError.trArgs([beyCount]),
                       style: TextStyle(
-                          fontSize: rc.bodySM, color: cs.onSurfaceVariant),
+                        fontSize: rc.bodySM,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

@@ -1,9 +1,9 @@
-import 'package:clasher_st/core/widgets/holow_components.dart';
-import 'package:clasher_st/features/beyblade/domain/entities/entities.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/loyalty_badge.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/holo_stat_radar.dart';
-import 'package:clasher_st/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
+import 'package:beyblade_simulator/core/widgets/holow_components.dart';
+import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/loyalty_badge.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/holo_stat_panel.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/holo_stat_radar.dart';
+import 'package:beyblade_simulator/features/beyblade/presentation/widgets/stats/stat_graph_page.dart';
 import 'package:flutter/material.dart';
 
 /// A build's combined stats (every part's six stats added up) in the
@@ -16,8 +16,11 @@ import 'package:flutter/material.dart';
 /// It shows the build's actual combined stats; it doesn't compute a single
 /// head-to-head "match score", since no scoring formula was ever specified.
 class CombinedStatsPanel extends StatefulWidget {
-  const CombinedStatsPanel(
-      {super.key, required this.beyblade, this.initiallyExpanded = true});
+  const CombinedStatsPanel({
+    super.key,
+    required this.beyblade,
+    this.initiallyExpanded = true,
+  });
 
   final Beyblade beyblade;
   final bool initiallyExpanded;
@@ -57,9 +60,10 @@ class _CombinedStatsPanelState extends State<CombinedStatsPanel> {
                               width: 40,
                               height: 40,
                               child: HoloStatRadar(
-                                  stats: bey.combinedStats,
-                                  compact: true,
-                                  maxSize: 40),
+                                stats: bey.combinedStats,
+                                compact: true,
+                                maxSize: 40,
+                              ),
                             ),
                           ),
                   ),
@@ -84,8 +88,10 @@ class _CombinedStatsPanelState extends State<CombinedStatsPanel> {
                       color: cs.onSurfaceVariant,
                     ),
                   ),
-                  Icon(_expanded ? Icons.expand_less : Icons.expand_more,
-                      color: cs.onSurfaceVariant),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ],
               ),
             ),
