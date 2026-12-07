@@ -26,6 +26,7 @@ lib/
       test_env/
         fixture_parts_source.dart            ← test kit (simulated parts)
         bundled_catalog_parts_source.dart    ← test kit (real parts, no Supabase)
+        bundled_catalog_images.dart          ← test kit (real part pictures from assets)
         hive_arena_key_value.dart            (already in the folder)
         local_arena_store.dart               (already in the folder)
     beyblade/
@@ -122,6 +123,13 @@ Copy the whole `assets/bey_arena/` folder (the v3.1 zip has the latest complete 
 - `blades.json`, `ratchets.json` and `bits.json`;
 - optionally `stockCombos.json`, for preset combos.
 
+**For real part pictures,** copy the main app's image pack into `assets/beyblade_images/`:
+- The pack is `beyblade_images_<generation>.zip` on the GitHub release the main app downloads from (its `githubReleaseTag`).
+- Its files are named `<sheet>-<dataId>.<ext>` (full size) and `<sheet>-<dataId>-min.<ext>` (small), e.g. `blades-12-min.webp`.
+- Unzip them **flat** into `assets/beyblade_images/`, with no subfolders, because Flutter only bundles the files directly inside a listed folder.
+- The `*-min` files are enough and keep the test app small. Several generations can share the folder.
+- `test_env/bundled_catalog_images.dart` finds them by name, whatever the file extension.
+
 The pubspec asset list:
 ```yaml
 flutter:
@@ -131,6 +139,7 @@ flutter:
     - assets/bey_arena/config/
     - assets/bey_arena/fallback/
     - assets/beyblade_data/
+    - assets/beyblade_images/
 ```
 - Don't use a `part_mechanics.json` that still has Hells or Nether entries.
 - A missing or broken `part_mechanics.json` just means no extra keywords.
@@ -143,7 +152,7 @@ flutter:
 | Parts | 12 blades, 8 ratchets, 9 bits, 6 stock combos | every unibody blade, ratchet and bit in the sheets; stock combos when `stockCombos.json` is there |
 | Reads | the lists in `fixture_parts_source.dart` | `assets/beyblade_data/*.json`, through the main app's `models.dart` |
 | Same on every device | yes | yes (the same files are in every build) |
-| Images | archetype fallbacks | a row's web image URL if it has one, else fallbacks |
+| Images | archetype fallbacks | the image pack in `assets/beyblade_images/`, else archetype fallbacks |
 | Numbers | test values, not real stats | real catalog stats |
 | Ids | `blade:1`…`blade:12`, `ratchet:1`…, `bit:1`… | `blade:<dataId>`, `ratchet:<dataId>`, `bit:<dataId>` |
 
@@ -160,7 +169,7 @@ To change the set, edit `_blades`, `_ratchets`, `_bits` and `_stock` at the bott
 - A row that can't be read is skipped.
 - A missing `blades.json`, `ratchets.json` or `bits.json` shows an error on the hub.
 - To update, copy newer sheets in and launch again. Use Start over if starter beys point at parts that are gone.
-- The bundled sheets hold data only (the main app downloads its pictures separately), so expect mostly fallback images.
+- The sheets hold no pictures. Those come from the image pack (section 4); without it every bey shows its archetype picture.
 
 ## 6. Repeatable testing
 The engine is deterministic: the same teams, stadium, seed and X-Dash taps always give the same match.
@@ -208,6 +217,7 @@ A fixed-seed test option and an "unlock everything" switch would fix these. Neit
 | `Target of URI doesn't exist: ../../beyblade/...` | Main-app files missing or in the wrong folder | Put them exactly where section 2 shows |
 | "Unable to load asset" | An asset folder is missing or not listed | Copy it, list it, then stop and relaunch (hot reload doesn't load new assets) |
 | Plain icons in place of bey pictures | `fallback/` isn't listed | Add `assets/bey_arena/fallback/` |
+| Real parts show archetype pictures, not the real ones | No image pack in `assets/beyblade_images/`, files are in a subfolder, or the folder isn't listed | Unzip the pack flat into the folder, list it, then stop and relaunch |
 | The hub shows an error with real parts | A required sheet is missing | Copy `blades.json`, `ratchets.json`, `bits.json` |
 | The mode didn't change | The env file is only read at launch | Stop the app and launch the configuration again |
 | `HiveError` on start | Hive wasn't started | Keep `Hive.initFlutter()` first in `main()` (the kit does this) |

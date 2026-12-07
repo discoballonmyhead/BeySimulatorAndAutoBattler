@@ -44,6 +44,6 @@
         "--dart-define-from-file",
         "env/arena_fixtures.json"
       ]
-    }
+    },
   ]
 }

@@ -135,6 +135,9 @@ Screens only read `ArenaProgress`. A battle reports back through `recordBattle`,
 - `BeySprite` is the battle sprite: a glow in the side colour, with the blade turning in its spin direction.
 
 **Images:** `defaultArenaImageResolver` loads web URLs, `assets/` paths, `data:` URIs and catalog images downloaded to the device (not on web). Anything else shows the archetype fallback. Hosts can pass their own resolver.
+- The catalog sheets hold no pictures. The main app downloads them per generation as an image pack (`beyblade_images_<generation>.zip` on its GitHub release) and writes the local file paths into the parts.
+- So in the main app, arena pictures appear only for generations whose pack was downloaded on that phone. On web they never appear.
+- The test app reads the pack from `assets/beyblade_images/` through `test_env/bundled_catalog_images.dart`.
 
 ## 7. Host integration
 See `AGENTS.md` section 2 for the full contract. In short:
