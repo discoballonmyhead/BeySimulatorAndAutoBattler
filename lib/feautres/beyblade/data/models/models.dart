@@ -1,5 +1,5 @@
 import 'package:beyblade_simulator/core/utils/sheet_row_parsing.dart';
-import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/feautres/beyblade/domain/entities/entities.dart';
 
 // Consolidated data models. `dataID` is the real key everywhere; `code`
 // isn't unique. Stat/enum fields are stored as raw sheet strings, parsed

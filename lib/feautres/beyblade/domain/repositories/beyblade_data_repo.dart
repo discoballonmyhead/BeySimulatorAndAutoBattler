@@ -1,4 +1,4 @@
-import 'package:beyblade_simulator/features/beyblade/domain/entities/entities.dart';
+import 'package:beyblade_simulator/feautres/beyblade/domain/entities/entities.dart';
 
 abstract class BeybladeDataRepo {
   //remote synchronizationdownnloads and sync:

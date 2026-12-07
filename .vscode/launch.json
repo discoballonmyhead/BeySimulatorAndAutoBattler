@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Arena Test (real catalog)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file",
+        "env/arena_catalog.json"
+      ]
+    },
+    {
+      "name": "Arena Test (fresh every launch)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file",
+        "env/arena_fresh.json"
+      ]
+    },
+    {
+      "name": "Arena Test (real catalog, profile mode)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "toolArgs": [
+        "--dart-define-from-file",
+        "env/arena_catalog.json"
+      ]
+    },
+    {
+      "name": "Arena Test (simulated parts)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file",
+        "env/arena_fixtures.json"
+      ]
+    }
+  ]
+}
